@@ -1,6 +1,6 @@
 # "Si tu ne marques pas, tu encaisses" — Mythe ou réalité ?
 
-> Test empirique de l'adage le plus célèbre du football sur **70 000 tirs**, **2 800 matchs** et **10 compétitions**.
+> Test empirique de l'adage le plus célèbre du football sur **70 000 tirs**, **2 800 matchs** et **11 compétitions**.
 
 ![Verdict: Mythe](https://img.shields.io/badge/Verdict-MYTHE-red?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.9+-blue?style=flat-square&logo=python)
@@ -13,7 +13,7 @@
 
 Tous les fans de foot l'ont entendu : *« Si tu ne marques pas, tu vas encaisser. »* Les commentateurs le répètent à chaque occasion ratée. Mais est-ce **vraiment vrai** ?
 
-À partir des données event-level de StatsBomb (1958–2024 — La Liga, Premier League, Serie A, Bundesliga, Ligue 1, finales de Ligue des Champions, Coupe du Monde, Euro, CAN, Copa America), j'ai construit un pipeline statistique complet pour tester cette affirmation.
+À partir des données event-level de StatsBomb (1958–2024 — La Liga, Premier League, Serie A, Bundesliga, Ligue 1, Coupe du Roi, finales de Ligue des Champions, Coupe du Monde, Euro, CAN, Copa America), j'ai construit un pipeline statistique complet pour tester cette affirmation.
 
 **Le verdict :** l'adage est un **mythe statistique**. Les équipes qui accumulent du xG sans marquer ne deviennent pas plus vulnérables défensivement — l'effet observé s'explique entièrement par le hasard et le confounding de la force des équipes.
 
@@ -60,7 +60,7 @@ Contre-intuitif mais logique : marquer pousse l'adversaire à se découvrir.
 Que l'équipe ait tiré 0 ou 10+ fois sans marquer, le risque de concéder reste plat autour de la moyenne (~14%).
 
 ### 4. Le résultat tient à travers les ligues et les époques
-Forest plot sur 10 compétitions : **7 sur 10** montrent un effet *négatif* (gaspiller protège même légèrement), et l'effet est statistiquement indistinguable de zéro dans un monde Bernoulli.
+Forest plot sur 11 compétitions : **7 sur 11** montrent un effet *négatif* (gaspiller protège même légèrement), significatif dans 5 d'entre elles. La seule compétition où l'effet va significativement dans le sens de l'adage est la Coupe du Roi, sur 3 matchs seulement. Globalement, l'effet est statistiquement indistinguable de zéro dans un monde Bernoulli.
 
 ### 5. Le piège du paradoxe de Simpson
 Au niveau **équipe**, on observe une corrélation positive (r=0.31) entre gaspillage et concession. Mais elle disparaît dès qu'on analyse **minute par minute** au sein d'un même match. La corrélation au niveau équipe reflète la **force globale** de l'équipe, pas un mécanisme causal.
