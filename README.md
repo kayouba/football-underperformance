@@ -4,9 +4,15 @@ Une équipe qui crée des occasions sans marquer devient-elle plus vulnérable ?
 
 **Réponse courte : on n'en voit pas la trace.** Pour chaque xG gâché, le risque d'encaisser est multiplié par **0,96 (0,91 à 1,02)**. Notre méthode exclut une hausse de 10 % ou plus ; une autre façon de compter la place tout juste à la limite. Selon la règle fixée d'avance, le verdict officiel est « non concluant », car un petit effet inverse reste possible.
 
-![Gâcher des occasions n'augmente pas nettement le risque d'encaisser](outputs/figures/v2_1_resultat_substack.png)
+![Occasions gâchées ou pas, le risque d'encaisser est presque le même](outputs/figures/v2_1_meme_risque_substack.png)
 
-La synthèse d'une page est dans **[RESULTATS.md](RESULTATS.md)**.
+## Et le but contre le cours du jeu ?
+
+Il existe : quand une équipe domine nettement, 37 % des buts sont marqués par l'autre. Mais celle-ci marque moins souvent que dans un match équilibré : dominer n'expose pas plus.
+
+![Quand une équipe domine, plus d'un but sur trois est pour l'autre](outputs/figures/v2_4_cours_du_jeu_substack.png)
+
+La synthèse complète est dans **[RESULTATS.md](RESULTATS.md)**.
 
 ## Pourquoi on peut s'y fier
 

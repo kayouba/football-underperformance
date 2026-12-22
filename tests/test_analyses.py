@@ -61,3 +61,20 @@ def test_penalties_dans_l_exposition_seulement():
     t = match([tir(5, "h", 0.76, penalty=True), tir(9, "h", 0.2)])
     e = panel.etats(t, pd.DataFrame({"match_id": [1]}), avec_penalties=True)
     assert e["gache_h"][0, 10] == pytest.approx(0.96) and e["cree_h"][0, 10] == pytest.approx(0.2) and e["tirs_h"][0, 10] == 1
+
+
+def test_exemples_choisis_par_la_regle():
+    """Le plus gros écart gagne, et l'issue vient du premier but après l'heure de jeu."""
+    import pandas as pd
+
+    from src import analyses, panel
+    from tests.test_panel import match, tir
+
+    def m(i, xg, *buts):
+        return match([tir(10, "h", xg), tir(12, "a", 0.05), *buts], i)
+
+    t = pd.concat([m(1, 0.8, tir(70, "a", 0.1, but=True)), m(2, 0.9, tir(75, "a", 0.1, but=True)), m(3, 0.7, tir(80, "h", 0.2, but=True)), m(4, 0.6)], ignore_index=True)
+    M = pd.DataFrame({"match_id": [1, 2, 3, 4], "championnat": "X", "saison": 2015, "dom": list("ABCD"), "ext": list("BADC"), "date": pd.Timestamp("2015-08-01"), "buts_dom": [0, 0, 1, 0], "buts_ext": [1, 1, 0, 0]})
+    e = analyses.exemples_h3(t, M, panel.construire(t, M))
+    assert [x["affiche"] for x in e] == ["C 1-0 D", "B 0-1 A", "D 0-0 C"]
+    assert e[1]["buts"]["adversaire"][0][0] == 76 and e[1]["favori"] == "B"

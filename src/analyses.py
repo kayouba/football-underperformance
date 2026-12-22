@@ -100,3 +100,31 @@ def sensibilite(tirs, matchs, p):
         "Sans contrôle de domination": h1(p, modele.ETAPES["+ xG adverses"]),
         "Avec les penalties": h1(panel.construire(tirs, matchs, avec_penalties=True)),
         "H2, seuil à 0,2 xG": h2(tirs, matchs, p, seuil=0.2)}
+
+
+def exemples_h3(tirs, matchs, p, minute=60, ecart_xg=0.5):
+    """Le match de H3 au plus gros écart de xG pour chaque issue : une règle, pas un choix à la main."""
+    d = p[(p["domicile"] == 1) & (p["minute"] == minute) & (p["depuis_but"] == minute + 1)].set_index("match")
+    ecart = d["gache"] - d["gache_adv"]
+    ecart = ecart[ecart.abs() >= ecart_xg].sort_values(key=abs, ascending=False)
+    t = tirs.assign(i=pd.Index(matchs["match_id"]).get_indexer(tirs["match_id"]), clock=panel.horloge(tirs)).sort_values(["i", "tir_id"])
+    t = t[(t["clock"] < panel.MINUTES) & t["i"].isin(ecart.index)]
+    premier = t[t["but"]].groupby("i")["camp_but"].first()
+    trouves = {}
+    for i, e in ecart.items():
+        fav, adv = ("h", "a") if e > 0 else ("a", "h")
+        trouves.setdefault("personne" if i not in premier else "marque" if premier[i] == fav else "encaisse", (i, fav, adv))
+    return [_raconter(t[t["i"] == trouves[k][0]], matchs.loc[trouves[k][0]], k, *trouves[k][1:]) for k in ("marque", "encaisse", "personne")]
+
+
+def _raconter(t, m, issue, fav, adv):
+    """Ce qu'il faut pour dessiner un match. Understat compte les minutes à partir de 0 : on affiche +1."""
+    r = {"issue": issue, "affiche": f"{m['dom']} {m['buts_dom']}-{m['buts_ext']} {m['ext']}", "date": f"{m['date']:%d/%m/%Y}",
+         "favori": m["dom"] if fav == "h" else m["ext"], "courbes": {}, "buts": {}}
+    for nom, camp in (("favori", fav), ("adversaire", adv)):
+        z = t[(t["camp"] == camp) & t["est_tir"] & ~t["penalty"]]
+        cumul = z["xg_cal"].cumsum()
+        r["courbes"][nom] = ([0, *(z["clock"] + 1), 90], [0, *cumul, z["xg_cal"].sum()])
+        r["buts"][nom] = [(int(b["clock"]) + 1, float(z.loc[z["tir_id"] <= b["tir_id"], "xg_cal"].sum())) for _, b in t[t["camp_but"] == camp].iterrows()]
+    r["penalties_rates"] = [int(c) + 1 for c in t.loc[t["penalty"] & ~t["but"] & (t["camp"] == fav), "clock"]]
+    return r

@@ -111,6 +111,7 @@ Les hypothèses, le modèle principal et la règle de verdict n'ont pas changé.
 - **22 décembre 2026, avant le calcul. H1 par championnat** : prévu dans le brief pour la figure 5, mais oublié dans ce protocole. Vue descriptive, sans verdict par championnat.
 - **22 décembre 2026, après publication interne des résultats. Analyses exploratoires X1 à X10**, décrites en section 10. Demandées par Kayou après une relecture critique.
 - **22 décembre 2026, après X6. Diagnostic ajouté** : effet selon la minute où commencent les fenêtres, et selon le délai après la mesure. Il sert à comprendre pourquoi X6 donne plus que H1. Un test de stabilité entre saisons est aussi ajouté à X8.
+- **22 décembre 2026. Figures refaites pour le grand public** : résultats traduits en « sur 100 », et trois matchs exemples choisis par une règle (plus gros écart de xG à 0-0 après 60 minutes, pour chaque issue).
 
 ## 10. Analyses exploratoires
 

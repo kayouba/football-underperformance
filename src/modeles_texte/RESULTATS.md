@@ -20,7 +20,9 @@ Cinq grands championnats, {{periode}}. Entre parenthèses : intervalle à 95 %.
 
 ## 3. La figure
 
-![Gâcher des occasions n'augmente pas nettement le risque d'encaisser](outputs/figures/v2_1_resultat_substack.png)
+![Occasions gâchées ou pas, le risque d'encaisser est presque le même](outputs/figures/v2_1_meme_risque_substack.png)
+
+Cette figure traduit le résultat en « sur 100 équipes », avec la mesure par fenêtres de 10 minutes (partie 5). Le résultat du test principal est cité dessous.
 
 ## 4. Ce que l'analyse ne prouve pas
 

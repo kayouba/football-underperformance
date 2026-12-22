@@ -69,8 +69,10 @@ def _ecrire(fig, haut, texte, **style):
     return t.get_window_extent(fig.canvas.get_renderer()).y0 / fig.bbox.height
 
 
-def cadre(format_, titre, sous_titre, source, note="", gauche=0.05, logo=False):
-    """Prépare une figure publiable : titre, sous-titre, note, pied. Renvoie la figure, l'axe, le thème et la taille du texte."""
+def cadre(format_, titre, sous_titre, source, note="", gauche=0.05, logo=False, libre=False):
+    """Prépare une figure publiable : titre, sous-titre, note, pied. Renvoie la figure, l'axe, le thème et la taille du texte.
+
+    Avec libre=True, renvoie à la place de l'axe la zone vide (x, y, largeur, hauteur), à composer soi-même."""
     l, h, theme, taille = FORMATS[format_]
     fig = plt.figure(figsize=(l / DPI, h / DPI), dpi=DPI, facecolor=theme["fond"])
     bas = _ecrire(fig, 0.955, titre, family=TITRE, fontsize=taille * 2.35, color=theme["texte"], linespacing=1.02)
@@ -93,6 +95,8 @@ def cadre(format_, titre, sous_titre, source, note="", gauche=0.05, logo=False):
         style_note = dict(fontsize=taille * 0.88, color=theme["texte"], linespacing=1.45)
         n = fig.text(0.05, sol, _couper(fig, note, 0.9, **style_note), va="bottom", **style_note)
         sol = n.get_window_extent(fig.canvas.get_renderer()).y1 / fig.bbox.height + 0.03
+    if libre:
+        return fig, (0.05, sol, 0.9, bas - 0.045 - sol), theme, taille
     marge = 3.6 * taille / 72 * DPI / h  # place des graduations et du nom de l'axe
     ax = fig.add_axes([gauche, sol + marge, 0.95 - gauche, bas - 0.05 - sol - marge], facecolor=theme["fond"])
     ax.spines[:].set_visible(False)

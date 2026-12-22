@@ -219,3 +219,10 @@ def heterogeneite(saisons):
     w = (3.92 / np.log([r["haut"] / r["bas"] for r in saisons.values()])) ** 2
     q = float((w * (b - (w * b).sum() / w.sum()) ** 2).sum())
     return {"q": q, "ddl": len(b) - 1, "p": float(stats.chi2.sf(q, len(b) - 1))}
+
+
+def risque_en_10_minutes(p, x6, duree=10):
+    """Traduction de X6 pour le grand public : combien encaissent, sur 100 équipes, sans puis avec 1 xG gâché."""
+    e = p["encaisse"].to_numpy().reshape(-1, panel.MINUTES // duree, duree).max(axis=2).ravel()
+    sans = 100 * float(e[(p.loc[p["minute"] % duree == 0, "gache"] == 0).to_numpy()].mean())
+    return {"sans": sans, "avec": sans * x6["rr"], "bas": sans * x6["bas"], "haut": sans * x6["haut"]}
