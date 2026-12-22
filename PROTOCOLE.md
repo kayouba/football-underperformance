@@ -113,6 +113,7 @@ Les hypothèses, le modèle principal et la règle de verdict n'ont pas changé.
 - **22 décembre 2026, après X6. Diagnostic ajouté** : effet selon la minute où commencent les fenêtres, et selon le délai après la mesure. Il sert à comprendre pourquoi X6 donne plus que H1. Un test de stabilité entre saisons est aussi ajouté à X8.
 - **22 décembre 2026. Figures refaites pour le grand public** : résultats traduits en « sur 100 », et trois matchs exemples choisis par une règle (plus gros écart de xG à 0-0 après 60 minutes, pour chaque issue).
 - **22 décembre 2026. Contrôles X11 à X14**, décrits en section 11. Une nouvelle relecture montre que X1, X3 et X6 n'ont jamais été essayés sur des matchs simulés, contrairement à H1.
+- **22 décembre 2026, après X12. Contrôle X15 ajouté**, avant son calcul. X13 corrige un chiffre déjà publié : 10,6 % était extrapolé, la valeur comptée est 11,5 %.
 
 ## 10. Analyses exploratoires
 
@@ -143,3 +144,4 @@ Sauf mention contraire : saisons de confirmation, modèle et contrôles de H1.
 | **X12** | X1, X3 et X6 voient-ils un effet là où il n'y en a pas ? | Les mêmes calculs sur 60 mondes sans effet de la taille de la confirmation (30 avec une domination constante, 30 où elle change à la mi-temps). Pour chaque chiffre publié : moyenne des mondes, et place du vrai résultat parmi eux |
 | **X13** | « En 10 minutes, l'équipe dominée marque dans 10,6 % des cas » : est-ce mesuré ? | Non, c'était extrapolé depuis le taux par minute. On compte directement les équipes qui encaissent dans les 10 minutes suivantes, de la 15e à la 80e. Le chiffre mesuré remplace l'ancien |
 | **X14** | Et avec toutes les saisons ? | H1 sur les dix saisons, exploration comprise. Descriptif : l'exploration a servi à choisir la méthode |
+| **X15** | Y a-t-il un petit effet retardé ? Ajouté **après X12**, qui place le 1,04 de X6 au-dessus de presque tous les mondes sans effet | Fenêtres glissantes : à chaque minute de 0 à 80, encaisse-t-on dans les 10 minutes qui commencent ? Modèle et contrôles de H1, erreurs groupées par match. Aucun découpage n'est privilégié, alors que le 1,04 de X6 est le plus haut des dix possibles. Refait dans les 60 mondes de X12, puis corrigé : effet et intervalle divisés par la moyenne de ces mondes |
