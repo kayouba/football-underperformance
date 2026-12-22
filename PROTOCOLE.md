@@ -108,3 +108,4 @@ Les hypothèses, le modèle principal et la règle de verdict n'ont pas changé.
 
 - **22 décembre 2026, après le résultat principal. Ajout hors protocole** : mesure du temps mort entre un but et l'engagement (StatsBomb), pour interpréter H2. Décidé après avoir vu H2, donc présenté comme tel (notebook 05).
 - **22 décembre 2026. Tournois sans contrôle de la force** : les équipes y jouent trop peu de matchs. Un classement Elo a été écarté, car l'incertitude vient d'abord du nombre de matchs.
+- **22 décembre 2026, avant le calcul. H1 par championnat** : prévu dans le brief pour la figure 5, mais oublié dans ce protocole. Vue descriptive, sans verdict par championnat.

@@ -28,6 +28,8 @@ sorties:
   matchs: "data/processed/matchs.parquet"
   resultats: "outputs/resultats.json"
   robustesse: "outputs/robustesse.json"
+  championnats: "outputs/championnats.json"
+  figures: "outputs/figures"
   simulations: "outputs/simulations.csv"
   simulations_modeles: "outputs/simulations_modeles.csv"
 

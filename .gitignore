@@ -26,9 +26,11 @@ Thumbs.db
 *.swo
 
 # Outputs (régénérables)
-outputs/figures/
+outputs/figures/*
 outputs/tables/
 !outputs/figures/pub_*.png
+!outputs/figures/v2_*.png
+outputs/figures/*_SANS_LOGO.png
 
 # Environnement v2
 .venv-v2/
