@@ -28,7 +28,6 @@ Thumbs.db
 # Outputs (régénérables)
 outputs/figures/*
 outputs/tables/
-!outputs/figures/pub_*.png
 !outputs/figures/v2_*.png
 outputs/figures/*_SANS_LOGO.png
 
