@@ -26,6 +26,7 @@ zone_mi_temps: [45, 52]
 sorties:
   tirs: "data/processed/tirs.parquet"
   matchs: "data/processed/matchs.parquet"
+  resultats: "outputs/resultats.json"
   simulations: "outputs/simulations.csv"
   simulations_modeles: "outputs/simulations_modeles.csv"
 

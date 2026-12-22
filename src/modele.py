@@ -17,7 +17,7 @@ COMPLET = [*ETAPES["+ xG adverses"], "domination"]  # modèle retenu dans le not
 def _indicatrices(serie, prefixe):
     """Une colonne 0/1 par catégorie, sauf la plus fréquente qui sert de référence."""
     d = pd.get_dummies(serie, prefix=prefixe, dtype="float32")
-    return d.drop(columns=d.sum().idxmax())
+    return d.loc[:, d.any()].drop(columns=d.sum().idxmax())
 
 
 def ajustements(p, blocs):

@@ -23,7 +23,7 @@ def force_equipes(tirs, matchs, col="xg_cal"):
     jeu = tirs[tirs["est_tir"] & ~tirs["penalty"]]
     par_match = jeu.groupby(["match_id", "camp"])[col]
     xg, tirs_ = (t.unstack(fill_value=0.0).reindex(matchs["match_id"], fill_value=0.0)[["h", "a"]].to_numpy(float)
-                 for t in (par_match.sum(), par_match.size()))
+                 for t in (par_match.sum(), par_match.size().astype(float)))
     m = matchs[["match_id", "championnat", "saison"]].reset_index(drop=True)
     lignes = pd.concat([m.assign(camp=c, club=matchs[n].to_numpy(), pour=xg[:, i], contre=xg[:, 1 - i], tirs=tirs_[:, i])
                         for i, (c, n) in enumerate((("h", "dom"), ("a", "ext")))], ignore_index=True)
@@ -45,7 +45,7 @@ def _avant(grille, debut=0.0):
     return np.hstack([np.full((len(grille), 1), debut), grille[:, :-1]])
 
 
-def etats(tirs, matchs, col="xg_cal"):
+def etats(tirs, matchs, col="xg_cal", avec_penalties=False):
     """Tableaux match × minute : buts à la minute, puis score, xG gâché et dernier but AVANT la minute."""
     t = tirs.sort_values(["match_id", "tir_id"])
     n = len(matchs)
@@ -66,10 +66,12 @@ def etats(tirs, matchs, col="xg_cal"):
         utile = t[col].where((t["camp"] == camp) & t["est_tir"] & ~t["penalty"], 0.0)
         cumul = utile.groupby(i).cumsum().to_numpy()
         total = _derniere_valeur(cumul, i, minute, n)
-        au_but = _derniere_valeur(cumul[est_but], i[est_but], minute[est_but], n)
+        # L'exposition peut inclure les penalties (variante) ; la domination du jour ne les compte jamais.
+        expo = t[col].where((t["camp"] == camp) & t["est_tir"], 0.0).groupby(i).cumsum().to_numpy() if avec_penalties else cumul
+        au_but = _derniere_valeur(expo[est_but], i[est_but], minute[est_but], n)
         e[f"buts_{camp}"] = buts
         e[f"score_{camp}"] = _avant(buts.cumsum(axis=1))
-        e[f"gache_{camp}"] = _avant(total - au_but)
+        e[f"gache_{camp}"] = _avant(_derniere_valeur(expo, i, minute, n) - au_but)
         e[f"cree_{camp}"] = _avant(total)
         nombre = np.zeros((n, MINUTES))
         tire = (utile > 0).to_numpy()
@@ -84,10 +86,10 @@ def _repeter(colonne):
     return pd.Categorical.from_codes(np.repeat(c.codes, MINUTES), c.categories)
 
 
-def construire(tirs, matchs, col="xg_cal"):
+def construire(tirs, matchs, col="xg_cal", avec_penalties=False):
     """Une ligne par équipe et par minute (0 à 89), avec le résultat `encaisse`."""
     matchs = matchs.reset_index(drop=True)
-    e, n = etats(tirs, matchs, col), len(matchs)
+    e, n = etats(tirs, matchs, col, avec_penalties), len(matchs)
     minute = np.tile(np.arange(MINUTES), n)
     force = force_equipes(tirs, matchs, col)
     blocs = []
