@@ -27,6 +27,7 @@ sorties:
   tirs: "data/processed/tirs.parquet"
   matchs: "data/processed/matchs.parquet"
   resultats: "outputs/resultats.json"
+  robustesse: "outputs/robustesse.json"
   simulations: "outputs/simulations.csv"
   simulations_modeles: "outputs/simulations_modeles.csv"
 
@@ -42,3 +43,10 @@ simulations:
   plan_modeles:       # taille de l'exploration, plusieurs modèles sur les mêmes mondes
     - {rr: 1.0, forme: aucune, n: 40}
     - {rr: 1.0, forme: match, n: 60}
+
+# Source de contrôle, toujours analysée à part d'Understat (notebook 05).
+statsbomb:
+  url: "https://raw.githubusercontent.com/statsbomb/open-data/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/data/"
+  dossier: "data/raw/statsbomb_v2"
+  championnats: {La liga: [11, 27], EPL: [2, 27], Serie A: [12, 27], Ligue 1: [7, 27]}
+  tournois: {CDM 2018: [43, 3], CDM 2022: [43, 106], Euro 2020: [55, 43], Euro 2024: [55, 282], CAN 2023: [1267, 107], Copa América 2024: [223, 282]}

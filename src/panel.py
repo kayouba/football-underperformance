@@ -15,6 +15,8 @@ def recalibrer(tirs):
 
 def horloge(tirs):
     """Minute de jeu ; le temps additionnel connu de la 1re période est rangé à la minute 44."""
+    if "horloge" in tirs:  # horloge déjà fournie (StatsBomb, vraie fin de match)
+        return tirs["horloge"].to_numpy()
     return np.where(tirs["mi_temps"] == 1, np.minimum(tirs["minute"], 44), tirs["minute"])
 
 
@@ -33,9 +35,9 @@ def force_equipes(tirs, matchs, col="xg_cal"):
     return lignes.set_index(["match_id", "camp"])[["pour", "contre", "tirs"]]
 
 
-def _derniere_valeur(valeurs, lignes, minutes, n):
+def _derniere_valeur(valeurs, lignes, minutes, n, duree):
     """Plus grande valeur vue jusqu'à la fin de chaque minute (les cumuls ne baissent jamais)."""
-    grille = np.zeros((n, MINUTES))
+    grille = np.zeros((n, duree))
     np.maximum.at(grille, (lignes, minutes), valeurs)
     return np.maximum.accumulate(grille, axis=1)
 
@@ -45,7 +47,7 @@ def _avant(grille, debut=0.0):
     return np.hstack([np.full((len(grille), 1), debut), grille[:, :-1]])
 
 
-def etats(tirs, matchs, col="xg_cal", avec_penalties=False):
+def etats(tirs, matchs, col="xg_cal", avec_penalties=False, duree=MINUTES):
     """Tableaux match × minute : buts à la minute, puis score, xG gâché et dernier but AVANT la minute."""
     t = tirs.sort_values(["match_id", "tir_id"])
     n = len(matchs)
@@ -53,60 +55,60 @@ def etats(tirs, matchs, col="xg_cal", avec_penalties=False):
     minute = horloge(t)
     if (pd.Series(minute).groupby(i).diff() < 0).any():
         raise ValueError("l'horloge recule dans un match")
-    garde = minute < MINUTES
+    garde = minute < duree
     i, minute, t = i[garde], minute[garde], t[garde]
     est_but = t["but"].to_numpy()
-    dernier = np.full((n, MINUTES), -1.0)
+    dernier = np.full((n, duree), -1.0)
     np.maximum.at(dernier, (i[est_but], minute[est_but]), minute[est_but])
     e = {"dernier_but": _avant(np.maximum.accumulate(dernier, axis=1), -1.0)}
     for camp in "ha":
         marque = (t["camp_but"] == camp).to_numpy()
-        buts = np.zeros((n, MINUTES))
+        buts = np.zeros((n, duree))
         np.add.at(buts, (i[marque], minute[marque]), 1)
         utile = t[col].where((t["camp"] == camp) & t["est_tir"] & ~t["penalty"], 0.0)
         cumul = utile.groupby(i).cumsum().to_numpy()
-        total = _derniere_valeur(cumul, i, minute, n)
+        total = _derniere_valeur(cumul, i, minute, n, duree)
         # L'exposition peut inclure les penalties (variante) ; la domination du jour ne les compte jamais.
         expo = t[col].where((t["camp"] == camp) & t["est_tir"], 0.0).groupby(i).cumsum().to_numpy() if avec_penalties else cumul
-        au_but = _derniere_valeur(expo[est_but], i[est_but], minute[est_but], n)
+        au_but = _derniere_valeur(expo[est_but], i[est_but], minute[est_but], n, duree)
         e[f"buts_{camp}"] = buts
         e[f"score_{camp}"] = _avant(buts.cumsum(axis=1))
-        e[f"gache_{camp}"] = _avant(_derniere_valeur(expo, i, minute, n) - au_but)
+        e[f"gache_{camp}"] = _avant(_derniere_valeur(expo, i, minute, n, duree) - au_but)
         e[f"cree_{camp}"] = _avant(total)
-        nombre = np.zeros((n, MINUTES))
+        nombre = np.zeros((n, duree))
         tire = (utile > 0).to_numpy()
         np.add.at(nombre, (i[tire], minute[tire]), 1)
         e[f"tirs_{camp}"] = _avant(nombre.cumsum(axis=1))
     return e
 
 
-def _repeter(colonne):
-    """Répète une catégorie sur les 90 minutes, sans recopier le texte (mémoire)."""
+def _repeter(colonne, duree):
+    """Répète une catégorie sur toutes les minutes, sans recopier le texte (mémoire)."""
     c = pd.Categorical(colonne)
-    return pd.Categorical.from_codes(np.repeat(c.codes, MINUTES), c.categories)
+    return pd.Categorical.from_codes(np.repeat(c.codes, duree), c.categories)
 
 
-def construire(tirs, matchs, col="xg_cal", avec_penalties=False):
+def construire(tirs, matchs, col="xg_cal", avec_penalties=False, duree=MINUTES):
     """Une ligne par équipe et par minute (0 à 89), avec le résultat `encaisse`."""
     matchs = matchs.reset_index(drop=True)
-    e, n = etats(tirs, matchs, col, avec_penalties), len(matchs)
-    minute = np.tile(np.arange(MINUTES), n)
+    e, n = etats(tirs, matchs, col, avec_penalties, duree), len(matchs)
+    minute = np.tile(np.arange(duree), n)
     force = force_equipes(tirs, matchs, col)
     blocs = []
     for camp, adv in (("h", "a"), ("a", "h")):
         f = force.loc[pd.MultiIndex.from_product([matchs["match_id"], [camp]])].to_numpy()
         g = force.loc[pd.MultiIndex.from_product([matchs["match_id"], [adv]])].to_numpy()
         blocs.append(pd.DataFrame({
-            "match": np.repeat(np.arange(n), MINUTES), "minute": minute, "domicile": float(camp == "h"),
+            "match": np.repeat(np.arange(n), duree), "minute": minute, "domicile": float(camp == "h"),
             "encaisse": (e[f"buts_{adv}"] > 0).ravel().astype(float),
             "gache": e[f"gache_{camp}"].ravel(), "gache_adv": e[f"gache_{adv}"].ravel(),
             "cree": e[f"cree_{camp}"].ravel(), "cree_adv": e[f"cree_{adv}"].ravel(),
             "tirs": e[f"tirs_{camp}"].ravel(), "tirs_adv": e[f"tirs_{adv}"].ravel(),
-            "moy_tirs": np.repeat(f[:, 2], MINUTES), "moy_tirs_adv": np.repeat(g[:, 2], MINUTES),
+            "moy_tirs": np.repeat(f[:, 2], duree), "moy_tirs_adv": np.repeat(g[:, 2], duree),
             "ecart": (e[f"score_{camp}"] - e[f"score_{adv}"]).ravel(),
             "depuis_but": minute - e["dernier_but"].ravel(),
-            "att": np.repeat(np.log(f[:, 0]), MINUTES), "def": np.repeat(np.log(f[:, 1]), MINUTES),
-            "att_adv": np.repeat(np.log(g[:, 0]), MINUTES), "def_adv": np.repeat(np.log(g[:, 1]), MINUTES),
-            "championnat": _repeter(matchs["championnat"]),
-            "saison": _repeter(matchs["saison"])}))
+            "att": np.repeat(np.log(f[:, 0]), duree), "def": np.repeat(np.log(f[:, 1]), duree),
+            "att_adv": np.repeat(np.log(g[:, 0]), duree), "def_adv": np.repeat(np.log(g[:, 1]), duree),
+            "championnat": _repeter(matchs["championnat"], duree),
+            "saison": _repeter(matchs["saison"], duree)}))
     return pd.concat(blocs, ignore_index=True)
