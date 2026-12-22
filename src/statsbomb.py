@@ -1,5 +1,6 @@
 """Collecte StatsBomb en flux : on ne garde que les tirs, buts, fins de période, cartons rouges et engagements."""
 
+import gzip
 import json
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -80,3 +81,20 @@ def en_tirs(evenements, matchs):
     t = t.assign(camp=profite.where(~csc, profite.map(ADVERSE)), but=t["but"].astype(bool) | csc, est_tir=~csc,
                  penalty=t["penalty"].astype(bool), xg=t["xg"].astype(float).fillna(0.0), mi_temps=t["periode"])
     return t.assign(camp_but=profite.where(t["but"]), tir_id=np.arange(len(t)))
+
+
+def origine_tirs(cfg, matchs, processus=12):
+    """Relit les matchs de championnat (en version compressée) pour savoir quels tirs viennent d'un contre."""
+    chemin = RACINE / cfg["contres"]
+    if not chemin.exists():
+        def un_match(i):
+            demande = urllib.request.Request(f"{cfg['url']}events/{i}.json", headers={"Accept-Encoding": "gzip"})
+            with urllib.request.urlopen(demande, timeout=60) as r:
+                corps = r.read()
+                evenements = json.loads(gzip.decompress(corps) if r.headers.get("Content-Encoding") == "gzip" else corps)
+            return [{"match_id": i, "ordre": e["index"], "contre": e["play_pattern"]["name"] == "From Counter"} for e in evenements if e["type"]["name"] == "Shot"]
+
+        with ThreadPoolExecutor(processus) as pool:
+            lignes = [x for lot in pool.map(un_match, matchs["match_id"].tolist()) for x in lot]
+        pd.DataFrame(lignes).to_parquet(chemin, index=False)
+    return pd.read_parquet(chemin)

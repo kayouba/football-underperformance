@@ -109,3 +109,23 @@ Les hypothèses, le modèle principal et la règle de verdict n'ont pas changé.
 - **22 décembre 2026, après le résultat principal. Ajout hors protocole** : mesure du temps mort entre un but et l'engagement (StatsBomb), pour interpréter H2. Décidé après avoir vu H2, donc présenté comme tel (notebook 05).
 - **22 décembre 2026. Tournois sans contrôle de la force** : les équipes y jouent trop peu de matchs. Un classement Elo a été écarté, car l'incertitude vient d'abord du nombre de matchs.
 - **22 décembre 2026, avant le calcul. H1 par championnat** : prévu dans le brief pour la figure 5, mais oublié dans ce protocole. Vue descriptive, sans verdict par championnat.
+- **22 décembre 2026, après publication interne des résultats. Analyses exploratoires X1 à X10**, décrites en section 10. Demandées par Kayou après une relecture critique.
+
+## 10. Analyses exploratoires
+
+Écrites **avant** leur calcul, mais **après** avoir vu H1, H2 et H3. Elles répondent à des critiques, elles ne changent pas le verdict. Toutes sont publiées. Avec autant d'intervalles à 95 %, on s'attend à ce qu'un ou deux s'écartent de 1 par hasard.
+
+Sauf mention contraire : saisons de confirmation, modèle et contrôles de H1.
+
+| | Question | Méthode |
+| --- | --- | --- |
+| **X1** | Une grosse occasion ratée se paie-t-elle cash ? | Occasion ratée (xG brut ≥ 0,3, hors penalty) dans les 1 à 5, 6 à 10 ou 11 à 15 minutes précédentes, contre un moment sans. Remise à zéro à chaque but. Publié avec et sans le contrôle de domination |
+| **X2** | Le 38/22 de H3 est-il attendu d'équipes de cette force ? | Modèle à trois issues appris sur les 0-0 à l'heure de jeu de **l'exploration**, avec la force des équipes seulement, puis appliqué aux matchs de H3. Intervalle par bootstrap des matchs |
+| **X3** | Marque-t-on « contre le cours du jeu » ? | Cours du jeu : écart de xG hors penalty sur les 15 minutes précédentes, d'au moins 0,5. Part des buts marqués par l'équipe dominée, et risque d'encaisser de l'équipe qui domine (contrôles : temps depuis le but, score, force) |
+| **X4** | Domine-t-on plus au risque d'un contre ? | StatsBomb 2015/16 : tirs et buts adverses venus d'un contre, selon le cours du jeu, mêmes contrôles que X3 |
+| **X5** | Et dans le temps additionnel ? | Une ligne par équipe et par match : xG gâché à la 90e, puis but encaissé après |
+| **X6** | La méthode « minute par minute » change-t-elle la réponse ? | Neuf fenêtres de 10 minutes sans recouvrement. Tout est mesuré au début de la fenêtre |
+| **X7** | À 0-0, xG gâché et xG créé sont le même chiffre. Où l'effet est-il mesuré ? | H1 à 0-0, puis H1 après le premier but, avec et sans le contrôle de domination |
+| **X8** | L'effet est-il stable dans le temps ? | H1 pour chacune des dix saisons, exploration comprise |
+| **X9** | Les choix techniques comptent-ils ? | Erreurs groupées par club et saison. Puis force calculée sur les matchs **déjà joués** seulement, à partir du 6e match de chaque équipe |
+| **X10** | Et sur des matchs jamais vus ? | H1 inchangé sur 2024/25, d'août 2024 au 4 janvier 2025 (fin de l'archive). Trop peu de matchs pour confirmer seul : on regarde si l'intervalle contient le résultat principal |
