@@ -114,6 +114,7 @@ Les hypothèses, le modèle principal et la règle de verdict n'ont pas changé.
 - **22 décembre 2026. Figures refaites pour le grand public** : résultats traduits en « sur 100 », et trois matchs exemples choisis par une règle (plus gros écart de xG à 0-0 après 60 minutes, pour chaque issue).
 - **22 décembre 2026. Contrôles X11 à X14**, décrits en section 11. Une nouvelle relecture montre que X1, X3 et X6 n'ont jamais été essayés sur des matchs simulés, contrairement à H1.
 - **22 décembre 2026, après X12. Contrôle X15 ajouté**, avant son calcul. X13 corrige un chiffre déjà publié : 10,6 % était extrapolé, la valeur comptée est 11,5 %.
+- **22 décembre 2026. X16 ajouté**, avant son calcul (section 12) : les attaques sans tir. Présentation du verdict : la catégorie reste « non concluant », mais les textes grand public la traduisent en langage courant.
 
 ## 10. Analyses exploratoires
 
@@ -145,3 +146,16 @@ Sauf mention contraire : saisons de confirmation, modèle et contrôles de H1.
 | **X13** | « En 10 minutes, l'équipe dominée marque dans 10,6 % des cas » : est-ce mesuré ? | Non, c'était extrapolé depuis le taux par minute. On compte directement les équipes qui encaissent dans les 10 minutes suivantes, de la 15e à la 80e. Le chiffre mesuré remplace l'ancien |
 | **X14** | Et avec toutes les saisons ? | H1 sur les dix saisons, exploration comprise. Descriptif : l'exploration a servi à choisir la méthode |
 | **X15** | Y a-t-il un petit effet retardé ? Ajouté **après X12**, qui place le 1,04 de X6 au-dessus de presque tous les mondes sans effet | Fenêtres glissantes : à chaque minute de 0 à 80, encaisse-t-on dans les 10 minutes qui commencent ? Modèle et contrôles de H1, erreurs groupées par match. Aucun découpage n'est privilégié, alors que le 1,04 de X6 est le plus haut des dix possibles. Refait dans les 60 mondes de X12, puis corrigé : effet et intervalle divisés par la moyenne de ces mondes |
+
+## 12. X16 : les attaques que les xG ne voient pas
+
+Demandé par Kayou : les xG ignorent toute action sans tir (dernière passe ratée, hors-jeu, ballon perdu dans la surface). Écrit **avant** le calcul, **après** tout le reste. Exploratoire, ne change pas le verdict.
+
+- **Données** : StatsBomb Open Data, les 1 517 matchs de championnat de 2015/16 (même version figée). Cette saison fait partie de l'exploration.
+- **Attaque dangereuse** : une possession où l'équipe entre dans la surface balle au pied, y tente une passe (réussie, ratée ou hors-jeu), ou tire. Les possessions qui commencent par un penalty sont écartées.
+- **Attaque avortée** : une attaque dangereuse qui se termine **sans aucun tir**.
+- **a.** Quelle part des attaques dangereuses ne finit par aucun tir, donc reste invisible pour les xG ?
+- **b.** H1 en remplaçant le xG gâché par le nombre d'attaques avortées depuis le dernier but. Mêmes contrôles que H1, plus les attaques avortées adverses et celles des deux équipes depuis le coup d'envoi, comparées à leur habitude. Effet rapporté : risque relatif pour **+10 attaques avortées**, avec le xG gâché dans le même modèle.
+- **c.** La perte de balle se paie-t-elle tout de suite ? Part des attaques avortées suivies d'un but encaissé dans les 30 secondes, comparée aux attaques finies par un tir sans but. Descriptif.
+- **Limites connues d'avance** : une seule saison, donc des intervalles larges ; le placement des joueurs sans ballon reste invisible.
+
