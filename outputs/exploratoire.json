@@ -82,9 +82,16 @@
       "par_domine": 3026,
       "par_subit": 1780
     },
-    "taux10_domine_marque": 0.17372424016145993,
-    "taux10_domine_encaisse": 0.10572893145380013,
-    "taux10_equilibre": 0.14126647396992686,
+    "dix_minutes": {
+      "domine_encaisse": 0.11535015089930249,
+      "domine_marque": 0.1793730331118232,
+      "equilibre": 0.1416396965482581,
+      "rr_domine": {
+        "rr": 0.9173078204587732,
+        "bas": 0.8816722773309649,
+        "haut": 0.9543836855368852
+      }
+    },
     "rr_encaisse_domine": {
       "rr": 0.8593300277183643,
       "bas": 0.8174520360205407,

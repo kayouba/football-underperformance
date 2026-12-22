@@ -108,8 +108,8 @@ def cours_du_jeu(f, x3, periode):
         f, "Quand une équipe domine, plus d'un but sur trois est pour l'autre",
         "Sur 100 buts marqués pendant qu'une équipe domine nettement (au moins 0,5 xG de plus en 15 minutes).",
         f"{UNDERSTAT} · 5 grands championnats, {periode} · {nombre(sum(x3['sur_buts_pendant_siege'].values()))} buts, {nombre(x3['matchs'])} matchs · analyse exploratoire",
-        f"Mais dominer n'expose pas plus : l'équipe qui subit marque {100 * x3['taux10_domine_encaisse']:.0f} fois sur 100 en 10 minutes, "
-        f"contre {100 * x3['taux10_equilibre']:.0f} quand le match est équilibré.",
+        f"Mais dominer n'expose pas plus : l'équipe qui subit marque {100 * x3['dix_minutes']['domine_encaisse']:.0f} fois sur 100 en 10 minutes, "
+        f"contre {100 * x3['dix_minutes']['equilibre']:.0f} quand le match est équilibré.",
         [1 - x3["part_contre_cours"], x3["part_contre_cours"]], ["pour l'équipe\nqui domine", "pour l'équipe\nqui subit"], ["contexte", "accent"])
 
 

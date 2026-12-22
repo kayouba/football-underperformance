@@ -18,7 +18,7 @@ La synthèse complète est dans **[RESULTATS.md](RESULTATS.md)**.
 
 - **Protocole écrit avant les résultats** : hypothèses, modèle, seuils et règle de verdict sont dans [PROTOCOLE.md](PROTOCOLE.md).
 - **Saisons séparées** : 2014/15 à 2016/17 pour choisir la méthode, 2017/18 à 2023/24 pour le verdict.
-- **Méthode testée sur des matchs simulés**, sans effet puis avec un effet connu.
+- **Méthode testée sur des matchs simulés**, sans effet puis avec un effet connu. Aucun des 100 mondes simulés avec un effet de 1,10 ne donne un chiffre aussi bas que le nôtre.
 - **Limites publiées** : les six variantes prévues, et ce qui reste fragile.
 
 ## Comment ça marche
@@ -34,6 +34,7 @@ Pour chaque équipe et chaque minute, on compte les xG créés sans marquer depu
 | [05_robustesse](notebooks/05_robustesse.ipynb) | Variantes, puis contrôle avec StatsBomb |
 | [06_figures](notebooks/06_figures.ipynb) | Les cinq figures |
 | [07_critiques](notebooks/07_critiques.ipynb) | Réponses aux critiques : but « cash », cours du jeu, contres, saison 2024/25 |
+| [08_controles](notebooks/08_controles.ipynb) | Les réponses du notebook 07 passées à l'épreuve des matchs simulés |
 
 Le code commun est dans `src/`, ses tests dans `tests/`, les réglages dans `config.yaml`.
 
@@ -48,10 +49,10 @@ python3.12 -m venv .venv-v2
 source .venv-v2/bin/activate
 pip install -r requirements.txt
 python -m pytest tests
-jupyter notebook notebooks/
+jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
 ```
 
-Exécuter les notebooks de 01 à 07. Les données sont téléchargées au premier passage : environ 10 Mo pour Understat, et 6 Go lus en flux pour StatsBomb (notebook 05, plus 400 Mo pour le 07). Les simulations du notebook 03 sont déjà enregistrées ; les refaire prend une trentaine de minutes.
+La dernière commande exécute les notebooks de 01 à 08, dans l'ordre. Pour les lire ou les lancer un par un, ouvrir `notebooks/` dans VS Code. Les données sont téléchargées au premier passage : environ 10 Mo pour Understat, et 6 Go lus en flux pour StatsBomb (notebook 05, plus 400 Mo pour le 07). Les simulations des notebooks 03 et 08 sont déjà enregistrées ; les refaire prend environ une heure. Si un résultat change, relancer le notebook 06 après le 07 et le 08 : il lit leurs chiffres.
 
 ## Données et droits
 

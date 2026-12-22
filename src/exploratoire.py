@@ -34,7 +34,7 @@ def _simple(r):
     return {k: float(r[k]) for k in ("rr", "bas", "haut")}
 
 
-def apres_rate(tirs, matchs, p):
+def apres_rate(tirs, matchs, p, versions={"avec domination": modele.COMPLET, "sans domination": modele.ETAPES["+ xG adverses"]}):
     """X1 : risque d'encaisser après une grosse occasion ratée, contre un moment sans grosse occasion."""
     rate = tirs["est_tir"] & ~tirs["penalty"] & ~tirs["but"] & (tirs["xg"] >= 0.3)
     g = _grille(tirs, matchs, rate)
@@ -48,7 +48,7 @@ def apres_rate(tirs, matchs, p):
         x[nom] = total.reshape(g.shape)
     X = pd.DataFrame({**{n: v.ravel() for n, v in x.items()}, **{f"adv {n}": v[::-1].ravel() for n, v in x.items()}}, index=p.index).astype(float)
     sortie = {}
-    for nom, blocs in (("avec domination", modele.COMPLET), ("sans domination", modele.ETAPES["+ xG adverses"])):
+    for nom, blocs in versions.items():
         r = modele.estimer(p, X, blocs)
         sortie[nom] = {n: {**_simple(r.loc[n]), "minutes": int(X[n].sum())} for n in RETARDS}
     return sortie
@@ -103,6 +103,19 @@ def cours_du_jeu(tirs, matchs, p):
     return pd.Series((r - r[::-1]).ravel(), p.index)
 
 
+def dix_minutes(tirs, matchs, p):
+    """X13, utilisé par X3 : part des équipes qui encaissent dans les 10 minutes suivantes, selon le cours du jeu, comptée directement."""
+    ecart, fin = cours_du_jeu(tirs, matchs, p), panel.MINUTES - 10
+    g = np.pad(p["encaisse"].to_numpy().reshape(-1, panel.MINUTES), ((0, 0), (0, 9)))
+    suite = np.lib.stride_tricks.sliding_window_view(g, 10, axis=1).max(axis=2).ravel()
+    vu = p["minute"].between(FENETRE, fin)
+    X = pd.DataFrame({"domine": ecart >= SIEGE, "subit": ecart <= -SIEGE}).astype(float)
+    r = modele.estimer(p.assign(encaisse=suite)[vu], X[vu], SANS_DOMINATION).loc["domine"]
+    d, s = X["domine"] == 1, X["subit"] == 1
+    return {"domine_encaisse": float(suite[vu & d].mean()), "domine_marque": float(suite[vu & s].mean()),
+            "equilibre": float(suite[vu & ~d & ~s].mean()), "rr_domine": _simple(r)}
+
+
 def contre_le_cours(tirs, matchs, p):
     """X3 : buts selon le cours du jeu, et risque d'encaisser de l'équipe qui domine."""
     ecart, vu = cours_du_jeu(tirs, matchs, p), p["minute"] >= FENETRE
@@ -114,8 +127,7 @@ def contre_le_cours(tirs, matchs, p):
     return {"buts": int(total), "part_buts_domine": buts[domine].sum() / total, "part_buts_subit": buts[subit].sum() / total,
             "part_minutes_siege": float(domine[vu].mean() * 2), "matchs": len(matchs),
             "sur_buts_pendant_siege": {"par_domine": int(buts[domine].sum()), "par_subit": int(buts[subit].sum())},
-            "taux10_domine_marque": 1 - (1 - (buts[domine] > 0).mean()) ** 10, "taux10_domine_encaisse": 1 - (1 - (buts[subit] > 0).mean()) ** 10,
-            "taux10_equilibre": 1 - (1 - (buts[vu & ~domine & ~subit] > 0).mean()) ** 10,
+            "dix_minutes": dix_minutes(tirs, matchs, p),
             "rr_encaisse_domine": _simple(r.loc["domine"]), "rr_encaisse_subit": _simple(r.loc["subit"])}
 
 

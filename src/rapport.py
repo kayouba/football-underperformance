@@ -16,7 +16,7 @@ def valeurs():
     cfg = donnees.charger_config()
     lire = lambda n: json.loads((donnees.RACINE / cfg["sorties"][n]).read_text(encoding="utf-8"))
     r, rob, ch = lire("resultats"), lire("robustesse"), lire("championnats")
-    h1, h2, h3, x = r["h1"], r["h2"], r["h3"], lire("exploratoire")
+    h1, h2, h3, x, k = r["h1"], r["h2"], r["h3"], lire("exploratoire"), lire("controles")
     pct = lambda x, d=0: nombre(100 * x, d) + "\u00a0%"
     part = lambda c: f"{pct(h3[c]['part'])} ({nombre(100 * h3[c]['bas'])} à {nombre(100 * h3[c]['haut'])})"
     var = rob["variantes"]
@@ -28,6 +28,9 @@ def valeurs():
     cash = x["x1"]["avec domination"]
     assert cash["1 à 5 min"]["haut"] < 1 and x["x3"]["part_contre_cours"] > 1 / 3 and x["x10"]["bas"] < h1["rr"] < x["x10"]["haut"]
     assert all(x["x2"][n]["ecart_bas"] < 0 < x["x2"][n]["ecart_haut"] for n in ("marque", "encaisse", "personne"))
+    dix, fausse = x["x3"]["dix_minutes"], [c["part_aussi_haut"] for c in k["x15"]["corrige"].values()]
+    assert k["x11"]["mondes"]["match 1.1"]["part"] == 0 and max(c["haut"] for c in k["x11"]["corrige"].values()) < analyses.LIMITE
+    assert dix["rr_domine"]["haut"] < 1 and k["x14"]["haut"] < 1 and min(fausse) > 0.05
     bas, haut = (f(ch, key=lambda n: ch[n]["rr"]) for f in (min, max))
     s = cfg["saisons"]["confirmation"]
     return {
@@ -46,11 +49,13 @@ def valeurs():
         "ch_bas": f"{nombre(ch[bas]['rr'], 2)} ({bas})", "ch_haut": f"{nombre(ch[haut]['rr'], 2)} ({haut})",
         "cash": intervalle(cash["1 à 5 min"]), "cash_tard": intervalle(cash["11 à 15 min"]),
         "att_marque": pct(x["x2"]["marque"]["attendu"]), "att_encaisse": pct(x["x2"]["encaisse"]["attendu"]),
-        "contre_cours": pct(x["x3"]["part_contre_cours"]), "cours_domine": pct(x["x3"]["taux10_domine_encaisse"], 1), "cours_equilibre": pct(x["x3"]["taux10_equilibre"], 1),
+        "contre_cours": pct(x["x3"]["part_contre_cours"]), "cours_domine": pct(dix["domine_encaisse"], 1), "cours_equilibre": pct(dix["equilibre"], 1),
         "contre_but": intervalle(x["x4"]["rr_but"]), "additionnel": intervalle(x["x5"]),
         "fenetres": f"{nombre(x['x6']['rr'], 2)} ({nombre(x['x6']['bas'], 2)} à {nombre(x['x6']['haut'], 3)})",
         "zero": intervalle(x["x7"]["à 0-0"]), "nouveaux": intervalle(x["x10"]), "nouveaux_matchs": x["x10"]["matchs"],
         "simu_bas": nombre(100 * flou["match"]), "simu_haut": pct(flou["periode"]), "stabilite_p": nombre(x["x8_test"]["p"], 2),
+        "mondes_110": k["x11"]["mondes"]["match 1.1"]["mondes"], "glissantes": intervalle(k["x15"]),
+        "faux_bas": nombre(100 * min(fausse)), "faux_haut": pct(max(fausse)), "dix_saisons": intervalle(k["x14"]), "dix_saisons_matchs": nombre(k["x14"]["matchs"]),
         "periode": f"{s[0]}/{(s[0] + 1) % 100} à {s[-1]}/{(s[-1] + 1) % 100}"}
 
 

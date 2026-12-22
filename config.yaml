@@ -34,6 +34,9 @@ sorties:
   figures: "outputs/figures"
   simulations: "outputs/simulations.csv"
   simulations_modeles: "outputs/simulations_modeles.csv"
+  controles: "outputs/controles.json"
+  mondes_controles: "outputs/simulations_controles.csv"
+  mondes_glissantes: "outputs/simulations_glissantes.csv"
 
 # Simulations du notebook 03. rr = vrai effet injecté, n = nombre de mondes simulés.
 simulations:
@@ -47,6 +50,9 @@ simulations:
   plan_modeles:       # taille de l'exploration, plusieurs modèles sur les mêmes mondes
     - {rr: 1.0, forme: aucune, n: 40}
     - {rr: 1.0, forme: match, n: 60}
+  plan_controles:     # X12 : mondes sans effet, passés dans les analyses X1, X3, X6 et X13
+    - {forme: match, n: 30}
+    - {forme: periode, n: 30}
 
 # Source de contrôle, toujours analysée à part d'Understat (notebook 05).
 statsbomb:

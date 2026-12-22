@@ -6,6 +6,8 @@
 
 L'intervalle va de 0,906 à 1,018. Pour conclure « pas d'effet qui compte », il devait rester au-dessus de 0,909. C'est donc très serré, et le verdict est **fragile** : une fois corrigé le biais connu de notre méthode, il devient « non soutenu ». Il le devient aussi avec les xG non recalibrés : 0,96 (0,91 à 1,02).
 
+Un contrôle va dans le même sens : sur 100 mondes simulés où l'effet vaut vraiment 1,10, **aucun** ne donne un chiffre aussi bas que le nôtre.
+
 ## 2. Les trois tests
 
 Cinq grands championnats, 2017/18 à 2023/24. Entre parenthèses : intervalle à 95 %.
@@ -38,18 +40,20 @@ Le résultat ne vient pas du modèle de xG : sur ces mêmes matchs, Understat do
 
 ## 5. Les critiques les plus dures, et nos réponses
 
-Analyses **exploratoires**, faites après avoir vu les résultats ([notebook 07](notebooks/07_critiques.ipynb)). Elles ne changent pas le verdict.
+Analyses **exploratoires**, faites après avoir vu les résultats ([notebook 07](notebooks/07_critiques.ipynb), puis contrôles dans le [notebook 08](notebooks/08_controles.ipynb)). Elles ne changent pas le verdict.
 
 | Critique | Réponse |
 | --- | --- |
 | « Une grosse occasion ratée se paie cash. » | Non : dans les 5 minutes après, le risque est de **0,91 (0,86 à 0,97)** par rapport à un moment sans gros raté. Entre 11 et 15 minutes après : 1,06 (0,99 à 1,14). |
 | « 38 contre 22, c'est banal. » | Oui. Des équipes de même force auraient fait 37 % et 22 %. Dominer une heure sans marquer ne change donc rien de visible. |
-| « Et le but contre le cours du jeu ? » | Il existe : quand une équipe domine nettement, **37 %** des buts sont marqués par l'autre. Mais celle-ci marque moins souvent que d'habitude : 10,6 % de chances en 10 minutes, contre 14,1 % dans un match équilibré. |
+| « Et le but contre le cours du jeu ? » | Il existe : quand une équipe domine nettement, **37 %** des buts sont marqués par l'autre. Mais celle-ci marque moins souvent que d'habitude : dans 11,5 % des cas sur les 10 minutes suivantes, contre 14,2 % dans un match équilibré. |
 | « Et le temps additionnel ? » | Risque de 1,02 (0,86 à 1,22) : pas de signe de l'adage, mais peu précis. |
-| « Minute par minute, c'est artificiel. » | **Critique en partie fondée.** Par fenêtres de 10 minutes, on trouve 1,04 (0,98 à 1,103). Une hausse de 10 % n'y est pas tout à fait exclue. |
+| « Minute par minute, c'est artificiel. » | **Critique en partie fondée.** Par fenêtres de 10 minutes, on trouve 1,04 (0,98 à 1,103). Une hausse de 10 % n'y est pas tout à fait exclue. C'est le découpage le plus favorable à l'adage : sans découpage privilégié, on trouve 1,02 (0,96 à 1,08), et 10 à 17 % des mondes simulés sans effet montent aussi haut. Un petit effet retardé reste possible, pas établi. |
 | « À 0-0, gâcher et dominer sont le même chiffre. » | **Critique fondée.** À 0-0, le résultat est très imprécis : 0,80 (0,60 à 1,05). L'essentiel de l'information vient d'après le premier but. |
 | « L'effet change avec les saisons. » | Il était plus bas avant 2020. L'écart entre saisons reste compatible avec le hasard (p = 0,17), et on ne sait pas l'expliquer. |
 | « Votre test ne pouvait pas conclure. » | **Critique fondée.** Dans des matchs simulés sans aucun effet, il répond « non concluant » dans 37 à 55 % des cas. |
+| « Vos analyses annexes n'ont jamais été testées. » | **Critique fondée**, et réparée ([notebook 08](notebooks/08_controles.ipynb)). Un chiffre était faux : l'équipe dominée marque dans 11,5 % des cas en 10 minutes, pas 10,6 %. |
+| « Prenez toutes les saisons. » | Sur 18 076 matchs : 0,93 (0,88 à 0,97). Encore moins favorable à l'adage, mais les trois saisons ajoutées ont servi à choisir la méthode. |
 | « Refaites-le sur d'autres matchs. » | Sur 833 matchs de 2024/25 jamais regardés : 0,95 (0,76 à 1,19). Compatible, mais trop peu pour confirmer. |
 
 Deux points restent sans réponse : les expulsions, absentes d'Understat, et l'absence de relecture extérieure. Le protocole n'a pas non plus été déposé chez un tiers : ses dates sont celles de nos propres commits.
@@ -69,7 +73,7 @@ Deux points restent sans réponse : les expulsions, absentes d'Understat, et l'a
 - Aucun sur H1, H2, H3 ni sur la règle de verdict.
 - Ajouté après avoir vu H2 : la mesure du temps mort après un but.
 - Ajouté pour la figure 5 : H1 par championnat, sans verdict.
-- Ajoutées après une relecture critique : les dix analyses de la partie 5.
+- Ajoutées après une relecture critique : les dix analyses de la partie 5, puis cinq contrôles. L'un d'eux a corrigé un chiffre déjà publié.
 - Tournois analysés sans contrôle de la force des équipes.
 
 Tout est daté dans [PROTOCOLE.md](PROTOCOLE.md).
