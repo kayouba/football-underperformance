@@ -56,7 +56,9 @@ Exécuter les notebooks de 01 à 07. Les données sont téléchargées au premie
 ## Données et droits
 
 - **Understat**, via [worldfootballR_data](https://github.com/JaseZiv/worldfootballR_data). Pas de licence claire : les données brutes ne sont pas republiées ici.
-- **[StatsBomb Open Data](https://github.com/statsbomb/open-data)**, pour les contrôles du notebook 05 et la figure 5.
+- **[StatsBomb Open Data](https://github.com/statsbomb/open-data)**, pour les contrôles des notebooks 05 et 07 et la figure 5. Usage non commercial, selon leur [licence](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf). Les analyses et conclusions sont les nôtres, pas celles de StatsBomb.
+
+  <a href="https://github.com/statsbomb/open-data"><img src="assets/logos/statsbomb_fond_clair.png" alt="Logo Hudl StatsBomb" width="220"></a>
 - **Polices** : Instrument Serif, Inter et IBM Plex Mono, sous licence OFL (`assets/polices/`).
 
 ## La première version

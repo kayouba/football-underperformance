@@ -83,4 +83,6 @@ Tout est daté dans [PROTOCOLE.md](PROTOCOLE.md).
 
 ---
 
-*Données : Understat, via worldfootballR_data ; StatsBomb Open Data. Fichier généré par `python -m src.rapport`.*
+*Données : Understat, via worldfootballR_data ; StatsBomb Open Data. Les analyses et conclusions sont les nôtres, pas celles de StatsBomb. Fichier généré par `python -m src.rapport`.*
+
+<a href="https://github.com/statsbomb/open-data"><img src="assets/logos/statsbomb_fond_clair.png" alt="Logo Hudl StatsBomb" width="220"></a>

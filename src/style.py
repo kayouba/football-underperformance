@@ -83,12 +83,12 @@ def cadre(format_, titre, sous_titre, source, note="", gauche=0.05, logo=False, 
         image = plt.imread(LOGO_STATSBOMB)
         haut = 0.2 * l * image.shape[0] / image.shape[1] / h
         # Le logo n'est jamais recoloré : sur fond nuit, il est posé sur une plaque claire.
-        plaque = fig.add_axes([0.73, 0.03, 0.22, haut + 0.028], facecolor=PAPIER["fond"], xticks=[], yticks=[])
+        plaque = fig.add_axes([0.72, 0.025, 0.23, haut + 0.05], facecolor=PAPIER["fond"], xticks=[], yticks=[])
         plaque.spines[:].set_visible(False)
-        zone = fig.add_axes([0.74, 0.044, 0.2, haut])
+        zone = fig.add_axes([0.735, 0.05, 0.2, haut])
         zone.imshow(image, aspect="auto", interpolation="antialiased")
         zone.axis("off")
-        droite.set_position((0.95, haut + 0.07))
+        droite.set_position((0.95, haut + 0.09))
     t = fig.text(0.05, 0.035, _couper(fig, source, 0.65 if logo or MARQUE else 0.9, **pied), va="bottom", **pied)
     sol = t.get_window_extent(fig.canvas.get_renderer()).y1 / fig.bbox.height + 0.03
     if note:
