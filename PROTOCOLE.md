@@ -115,6 +115,8 @@ Les hypothèses, le modèle principal et la règle de verdict n'ont pas changé.
 - **22 décembre 2026. Contrôles X11 à X14**, décrits en section 11. Une nouvelle relecture montre que X1, X3 et X6 n'ont jamais été essayés sur des matchs simulés, contrairement à H1.
 - **22 décembre 2026, après X12. Contrôle X15 ajouté**, avant son calcul. X13 corrige un chiffre déjà publié : 10,6 % était extrapolé, la valeur comptée est 11,5 %.
 - **22 décembre 2026. X16 ajouté**, avant son calcul (section 12) : les attaques sans tir. Présentation du verdict : la catégorie reste « non concluant », mais les textes grand public la traduisent en langage courant.
+- **22 décembre 2026, pendant le calcul de X16. Repère ajouté à X16c** : la part de buts encaissés en 30 secondes prises au hasard, et le rapport entre les deux groupes avec son intervalle. Ajouté après avoir vu les deux premières parts, pour éviter de lire « deux fois plus » sans savoir que c'est rare.
+- **22 décembre 2026. Match d'ouverture des textes** : Allemagne-Corée du Sud 2018, choisi parce qu'il est connu et qu'il donne raison à l'adage. Il illustre, il ne compte dans aucun test. Les figures sont renumérotées et les critiques ont leur propre document, `CRITIQUES.md`.
 
 ## 10. Analyses exploratoires
 

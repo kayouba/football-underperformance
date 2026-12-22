@@ -1,4 +1,4 @@
-"""Les cinq figures publiables. Chaque fonction dessine une figure dans un format donné."""
+"""Les figures publiables et celles des annexes. Chaque fonction dessine une figure dans un format donné."""
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -71,11 +71,18 @@ def meme_risque(f, risque, h1, periode):
     return fig
 
 
-def _repartition(f, titre, sous_titre, pied, note, parts, textes, couleurs):
+def _sur_100(parts):
+    """Arrondit des parts pour que leur total fasse exactement 100 (plus grands restes)."""
+    brut = 100 * np.asarray(parts, float)
+    n = np.floor(brut).astype(int)
+    n[np.argsort(n - brut)[:100 - n.sum()]] += 1
+    return n.tolist()
+
+
+def _repartition(f, titre, sous_titre, pied, note, parts, textes, couleurs, logo=False):
     """Cent points répartis entre plusieurs issues, avec un grand chiffre par issue."""
-    fig, (x, y, l, h), t, s = style.cadre(f, titre, sous_titre, pied, note, libre=True)
-    n = [round(100 * v) for v in parts]
-    assert sum(n) == 100
+    fig, (x, y, l, h), t, s = style.cadre(f, titre, sous_titre, pied, note, libre=True, logo=logo)
+    n = _sur_100(parts)
     teintes = [t[c] for c in couleurs]
     points = [c for c, k in zip(teintes, n) for _ in range(k)]
     if f == "instagram":
@@ -95,7 +102,7 @@ def heure_de_jeu(f, h3, attendu, periode):
     marge = max(max(h3[c]["haut"] - h3[c]["part"], h3[c]["part"] - h3[c]["bas"]) for c in cles)
     return _repartition(
         f, "Dominer une heure sans marquer finit plus souvent bien que mal",
-        "Sur 100 équipes à 0-0 à l'heure de jeu, qui ont créé nettement plus que l'adversaire (0,5 xG d'écart ou plus).",
+        "Sur 100 équipes à 0-0 à l'heure de jeu, qui ont créé nettement plus que l'adversaire (un demi-but d'écart ou plus).",
         f"{UNDERSTAT} · 5 grands championnats, {periode} · {nombre(h3['matchs'])} matchs · marge : {np.ceil(100 * marge):.0f} points au plus",
         f"Rien d'anormal : des équipes de même force auraient fait {100 * attendu['marque']['attendu']:.0f}, {100 * attendu['encaisse']['attendu']:.0f} et "
         f"{100 * attendu['personne']['attendu']:.0f}. Ni punition, ni récompense.",
@@ -127,7 +134,7 @@ def trois_matchs(f, exemples, periode):
     for k, e in enumerate(exemples):
         lb, hb = (l - 0.06, h / 3 - 0.012) if debout else (l / 3 - 0.065, h)
         xb, yb = (x, y + (2 - k) * h / 3 + 0.006) if debout else (x + k * (l / 3 + 0.012), y)
-        ligne = s / 72 * style.DPI / fig.bbox.height  # hauteur d'une ligne de texte
+        ligne = s / 72 / fig.get_size_inches()[1]  # hauteur d'une ligne de texte
         fig.text(xb, yb + hb, legendes[e["issue"]], va="top", family=style.TITRE, fontsize=s * 1.7, color=t["texte"])
         detail = f"{e['affiche']}{' · ' if debout else chr(10)}{e['date']} · domine : {e['favori']}"
         ou = dict(x=0.95, y=yb + hb - 0.55 * ligne, ha="right") if debout else dict(x=xb, y=yb + hb - 2.2 * ligne)
@@ -176,4 +183,82 @@ def par_championnat(f, titre, groupes, periode, effectifs):
     ax.set_xticks([], minor=True)
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: nombre(v, 1)))
     ax.set_xlabel("Risque relatif (échelle logarithmique)", labelpad=6)
+    return fig
+
+
+STATSBOMB = "Source : StatsBomb Open Data"
+
+
+def match_ouverture(f, m):
+    """Figure 3 : Allemagne-Corée du Sud 2018, le match qui donne raison à l'adage."""
+    a, b = m["favori"], m["adversaire"]
+    fig, ax, t, s = style.cadre(
+        f, "Allemagne-Corée 2018, le match qui semble donner raison à l'adage",
+        "Occasions créées au fil du match (xG cumulés). En couleur vive : l'Allemagne, championne du monde en titre.",
+        f"{STATSBOMB} · Coupe du monde, 27 juin 2018 · Corée du Sud 2-0 Allemagne",
+        f"Avant d'encaisser, l'Allemagne avait tiré {a['tirs_avant']} fois, pour {nombre(a['xg_avant'], 1)} buts attendus, contre {nombre(b['xg_avant'], 1)} pour la Corée. "
+        "Un match dont on se souvient. Est-ce la règle ?", logo=True)
+    fin = max(a["courbe"][-1][0], b["courbe"][-1][0]) + 1
+    # Les courbes montent toujours : un nom placé au-dessus à gauche, ou dessous à droite, ne les touche pas.
+    for equipe, nom, couleur, decale, cote in ((b, "Corée du Sud", t["contexte"], -15, "left"), (a, "Allemagne", t["accent"], 7, "right")):
+        x, y = zip(*equipe["courbe"], (fin, equipe["xg"]))
+        ax.step(x, y, where="post", color=couleur, lw=2.4)
+        k = np.searchsorted(x, 64) - 1
+        ax.annotate(nom, (64, y[k]), (0, decale), textcoords="offset points", ha=cote, fontsize=s * 0.95, color=t["texte"])
+        ax.annotate(nombre(equipe["xg"], 1), (fin, equipe["xg"]), (7, 0), textcoords="offset points", va="center", fontsize=s * 0.95, color=t["texte"], annotation_clip=False)
+    for (x, y), minute in zip(b["buts"], m["minutes_buts"]):
+        ax.plot(x, y, "o", ms=9, color=t["contexte"], mec=t["texte"], mew=1.4, zorder=5, clip_on=False)
+        ax.annotate(f"But\n{minute}", (x, y), (-9, -16), textcoords="offset points", ha="right", fontsize=s * 0.88, color=t["texte"])
+    ax.set(xlim=(0, fin + 5), ylim=(0, 1.12 * a["xg"]), yticks=[])
+    ax.set_xticks([0, 15, 30, 45, 60, 75, 90], [f"{k}'" for k in (0, 15, 30, 45, 60, 75, 90)], family=style.MONO)
+    return fig
+
+
+def attaques_invisibles(f, x16):
+    """Figure 4 : comment finissent les attaques dangereuses, et ce que les xG n'en voient pas."""
+    a, h = x16["invisibles"], x16["h1"]
+    sans, fins = a["part_sans_tir"], a["fins"]
+    return _repartition(
+        f, "Près de deux attaques dangereuses sur trois échappent aux xG",
+        "Sur 100 attaques qui entrent dans la surface ou tentent d'y faire une passe.",
+        f"{STATSBOMB} · 4 championnats, 2015/16 · {nombre(h['matchs'])} matchs, {nombre(a['attaques'])} attaques · analyse exploratoire, intervalle à 95 %",
+        f"Même en les comptant, pas de punition visible : pour 10 attaques sans tir de plus, le risque d'encaisser est multiplié par {intervalle(h['avortees'])}.",
+        [1 - sans, sans * fins["passe ratée"], sans * fins["surface"], sans * fins["hors-jeu"]],
+        ["finissent par un tir\n(ce que voient les xG)", "s'arrêtent sur\nune passe ratée", "se perdent\ndans la surface", "finissent\nhors-jeu"],
+        ["contexte", "accent", "compare", "texte"], logo=True)
+
+
+def liste_croyances(expl, x16):
+    """Ce qu'on entend au bord du terrain, la réponse, et le chiffre qui va avec."""
+    d, c = expl["x3"]["dix_minutes"], x16["foulee"]
+    return [
+        ("Un gros raté, et on prend le but dans la foulée", "Non", "compare",
+         f"Dans les 5 minutes qui suivent, le risque est plutôt un peu plus bas (multiplié par {nombre(expl['x1']['avec domination']['1 à 5 min']['rr'], 2)})."),
+        ("À force d'attaquer, on se découvre", "Pas visible", "compare",
+         f"En 10 minutes, {100 * d['domine_encaisse']:.0f} équipes sur 100 encaissent quand elles dominent, {100 * d['equilibre']:.0f} quand le match est équilibré."),
+        ("Ils vont marquer sur leur seule occasion", "Ça arrive", "accent",
+         f"Pendant une nette domination, {100 * expl['x3']['part_contre_cours']:.0f} buts sur 100 sont pour l'autre équipe."),
+        ("Il faut finir ses actions", "Plutôt oui", "accent",
+         f"Une attaque sans tir est punie environ {c['rapport']['rr']:.0f} fois plus qu'un tir sans but, dans les 30 secondes. Mais c'est rare : {1000 * c['sans tir']['part']:.0f} fois sur 1 000."),
+        ("Ça se paie en fin de match", "Aucun signe", "compare",
+         f"Le risque dans le temps additionnel ne monte pas nettement (multiplié par {nombre(expl['x5']['rr'], 2)}), mais la mesure est peu précise."),
+        ("On va se faire tuer en contre", "On ne sait pas", "contexte", "Trop peu de buts en contre dans nos données pour répondre.")]
+
+
+def croyances(f, lignes, periode):
+    """Figure 5 : six phrases du football face aux données."""
+    fig, (x, y, l, h), t, s = style.cadre(
+        f, "Six phrases du foot, face aux données", "Ce qu'on entend au bord du terrain, et ce que disent les matchs.",
+        f"Sources : Understat, via worldfootballR_data (5 championnats, {periode}) ; StatsBomb Open Data (2015/16, phrases 4 et 6). Calculs séparés, analyses exploratoires",
+        libre=True, logo=True)
+    colonnes = 1 if f == "instagram" else 2  # une colonne en portrait, deux en paysage
+    rangs = len(lignes) // colonnes
+    large, pas, ligne = (l - 0.05 * (colonnes - 1)) / colonnes, h / rangs, s / 72 / fig.get_size_inches()[1]
+    for k, (phrase, reponse, couleur, detail) in enumerate(lignes):
+        gauche, haut = x + (k // rangs) * (large + 0.05), y + h - (k % rangs) * pas
+        style_detail = dict(fontsize=s * 0.84, color=t["discret"], linespacing=1.35)
+        fig.text(gauche, haut, f"«\u00a0{phrase}\u00a0»", va="top", family=style.TITRE, fontsize=s * 1.45, color=t["texte"])
+        place = dict(x=0.95, y=haut, ha="right") if colonnes == 1 else dict(x=gauche, y=haut - 1.85 * ligne)
+        fig.text(**place, s=reponse, va="top", fontsize=s * 1.08, color=t["discret"] if couleur == "contexte" else t[couleur])
+        fig.text(gauche, haut - (2.1 if colonnes == 1 else 3.35) * ligne, style._couper(fig, detail, large, **style_detail), va="top", **style_detail)
     return fig

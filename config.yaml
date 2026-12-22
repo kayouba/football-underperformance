@@ -37,6 +37,8 @@ sorties:
   controles: "outputs/controles.json"
   mondes_controles: "outputs/simulations_controles.csv"
   mondes_glissantes: "outputs/simulations_glissantes.csv"
+  attaques: "outputs/attaques.json"
+  risque: "outputs/risque_sur_100.json"
 
 # Simulations du notebook 03. rr = vrai effet injecté, n = nombre de mondes simulés.
 simulations:
@@ -59,5 +61,8 @@ statsbomb:
   url: "https://raw.githubusercontent.com/statsbomb/open-data/4b73468fc5b0f1950f9f66fada70ad3a4f9327cb/data/"
   dossier: "data/raw/statsbomb_v2"
   contres: "data/processed/statsbomb_origine_tirs.parquet"
+  attaques: "data/processed/statsbomb_attaques.parquet"
   championnats: {La liga: [11, 27], EPL: [2, 27], Serie A: [12, 27], Ligue 1: [7, 27]}
   tournois: {CDM 2018: [43, 3], CDM 2022: [43, 106], Euro 2020: [55, 43], Euro 2024: [55, 282], CAN 2023: [1267, 107], Copa América 2024: [223, 282]}
+  # Match d'ouverture des textes. Minutes officielles des buts (FBref, Sky Sports).
+  ouverture: {match_id: 7567, favori: Germany, buts: ["90e+3", "90e+6"]}

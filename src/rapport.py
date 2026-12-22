@@ -1,4 +1,4 @@
-"""Écrit RESULTATS.md et README.md à partir des fichiers de résultats : aucun chiffre tapé à la main."""
+"""Écrit RESULTATS.md, CRITIQUES.md et README.md à partir des fichiers de résultats : aucun chiffre tapé à la main."""
 
 import json
 
@@ -17,6 +17,9 @@ def valeurs():
     lire = lambda n: json.loads((donnees.RACINE / cfg["sorties"][n]).read_text(encoding="utf-8"))
     r, rob, ch = lire("resultats"), lire("robustesse"), lire("championnats")
     h1, h2, h3, x, k = r["h1"], r["h2"], r["h3"], lire("exploratoire"), lire("controles")
+    x16, dix_min = lire("attaques"), lire("risque")
+    foulee, ouverture = x16["foulee"], x16["ouverture"]
+    mille = lambda cle: nombre(1000 * (foulee[cle] if cle == "au hasard" else foulee[cle]["part"]), 1)
     pct = lambda x, d=0: nombre(100 * x, d) + "\u00a0%"
     part = lambda c: f"{pct(h3[c]['part'])} ({nombre(100 * h3[c]['bas'])} à {nombre(100 * h3[c]['haut'])})"
     var = rob["variantes"]
@@ -31,10 +34,20 @@ def valeurs():
     dix, fausse = x["x3"]["dix_minutes"], [c["part_aussi_haut"] for c in k["x15"]["corrige"].values()]
     assert k["x11"]["mondes"]["match 1.1"]["part"] == 0 and max(c["haut"] for c in k["x11"]["corrige"].values()) < analyses.LIMITE
     assert dix["rr_domine"]["haut"] < 1 and k["x14"]["haut"] < 1 and min(fausse) > 0.05
+    assert 1 < dix_min["haut"] - dix_min["sans"] < 2 and round(foulee["rapport"]["rr"]) == 2 and foulee["rapport"]["bas"] > 1
+    assert x16["h1"]["avortees"]["bas"] < 1 < x16["h1"]["avortees"]["haut"] and foulee["sans tir"]["haut"] < foulee["au hasard"]
+    assert h1["bas"] < 1 / analyses.LIMITE and h1["haut"] < analyses.LIMITE  # le doute porte sur l'effet protecteur
     bas, haut = (f(ch, key=lambda n: ch[n]["rr"]) for f in (min, max))
     s = cfg["saisons"]["confirmation"]
     return {
         "Verdict": h1["verdict"], "verdict": h1["verdict"].lower(), "verdict_corrige": h1["verdict_corrige"].lower(), "h1": intervalle(h1), "h1_rr": nombre(h1["rr"], 2),
+        "sur100_sans": nombre(dix_min["sans"]), "sur100_avec": nombre(dix_min["avec"]), "contre_n": nombre(100 * x["x3"]["part_contre_cours"]),
+        "h3_marque_n": nombre(100 * h3["marque"]["part"]), "h3_encaisse_n": nombre(100 * h3["encaisse"]["part"]),
+        "sans_tir": pct(x16["invisibles"]["part_sans_tir"], 1), "avortees": intervalle(x16["h1"]["avortees"]),
+        "foulee_sans": mille("sans tir"), "foulee_tir": mille("tir sans but"), "foulee_hasard": mille("au hasard"),
+        "foulee_rr": f"{nombre(foulee['rapport']['rr'], 1)} ({nombre(foulee['rapport']['bas'], 1)} à {nombre(foulee['rapport']['haut'], 1)})",
+        "foulee_n": nombre(foulee["rapport"]["rr"]), "foulee_mille": nombre(1000 * foulee["sans tir"]["part"]),
+        "ouv_tirs": ouverture["favori"]["tirs_avant"], "ouv_but1": ouverture["minutes_buts"][0], "ouv_but2": ouverture["minutes_buts"][1],
         "h1_bas3": nombre(h1["bas"], 3), "h1_haut3": nombre(h1["haut"], 3), "limite_bas3": nombre(1 / analyses.LIMITE, 3), "limite": pct(analyses.LIMITE - 1),
         "rare": pct(sum(t["minutes"] for t in r["h1_tranches"] if t["tranche"] in ("1 à 1,5", "plus de 1,5")) / h1["lignes"], 1),
         "matchs": nombre(h1["matchs"]), "p": nombre(h1["p"], 2), "buts": nombre(h1["buts"]),
@@ -62,7 +75,7 @@ def valeurs():
 def generer():
     """Texte final de chaque document : le modèle, où chaque {{nom}} est remplacé par sa valeur."""
     textes = {}
-    for nom in ("RESULTATS.md", "README.md"):
+    for nom in ("RESULTATS.md", "CRITIQUES.md", "README.md"):
         t = (MODELES / nom).read_text(encoding="utf-8")
         for cle, v in valeurs().items():
             t = t.replace("{{" + cle + "}}", str(v))

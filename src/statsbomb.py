@@ -98,3 +98,16 @@ def origine_tirs(cfg, matchs, processus=12):
             lignes = [x for lot in pool.map(un_match, matchs["match_id"].tolist()) for x in lot]
         pd.DataFrame(lignes).to_parquet(chemin, index=False)
     return pd.read_parquet(chemin)
+
+
+def raconter_match(evenements, ouverture):
+    """Un match célèbre : xG cumulés de chaque équipe, buts, et bilan juste avant le premier but."""
+    e = evenements[(evenements["match_id"] == ouverture["match_id"]) & (evenements["genre"] == "Shot") & (evenements["periode"] <= 2)]
+    e = e.sort_values(["periode", "temps", "ordre"]).reset_index(drop=True)
+    t = np.where(e["periode"] == 1, np.minimum(e["minute"] + e["seconde"] / 60, 45), e["minute"] + e["seconde"] / 60)
+    premier, r = int(e.index[e["but"].astype(bool)][0]), {"favori": {}, "adversaire": {}}
+    for nom, ici in (("favori", e["equipe"] == ouverture["favori"]), ("adversaire", e["equipe"] != ouverture["favori"])):
+        cumul = e["xg"].astype(float).where(ici, 0).cumsum()
+        r[nom] = {"tirs": int(ici.sum()), "xg": float(cumul.iloc[-1]), "tirs_avant": int(ici[:premier].sum()), "xg_avant": float(cumul.iloc[premier - 1]),
+                  "courbe": [[0.0, 0.0], *([float(a), float(b)] for a, b in zip(t[ici], cumul[ici]))], "buts": [[float(a), float(b)] for a, b in zip(t[ici & e["but"].astype(bool)], cumul[ici & e["but"].astype(bool)])]}
+    return {**r, "minutes_buts": ouverture["buts"]}

@@ -1,29 +1,56 @@
 # « Si tu ne marques pas, tu encaisses » : vrai ou faux ?
 
-Une équipe qui crée des occasions sans marquer devient-elle plus vulnérable ? Test sur **12 605 matchs** des cinq grands championnats, de 2017/18 à 2023/24.
+27 juin 2018. L'Allemagne, championne du monde en titre, joue sa qualification contre la Corée du Sud. Elle tire 23 fois sans marquer, puis encaisse à la 90e+3 et à la 90e+6. Éliminée. L'adage semble écrit pour ce match.
 
-**Réponse courte : on n'en voit pas la trace.** Pour chaque xG gâché, le risque d'encaisser est multiplié par **0,96 (0,91 à 1,02)**. Notre méthode exclut une hausse de 10 % ou plus ; une autre façon de compter la place tout juste à la limite. Selon la règle fixée d'avance, le verdict officiel est « non concluant », car un petit effet inverse reste possible.
+Mais est-ce la règle, ou juste un match dont on se souvient ? On a vérifié sur **12 605 matchs** des cinq grands championnats, de 2017/18 à 2023/24.
+
+![Allemagne-Corée 2018, le match qui semble donner raison à l'adage](outputs/figures/v2_3_allemagne_coree_substack.png)
+
+## En 30 secondes
+
+**On ne voit pas de punition.** Sur 100 équipes qui n'ont rien gâché, environ 14 encaissent dans les 10 minutes. Sur 100 équipes qui ont gâché l'équivalent d'un but, environ 14. Au plus haut de la marge d'erreur, cela ferait une à deux équipes de plus sur 100.
 
 ![Occasions gâchées ou pas, le risque d'encaisser est presque le même](outputs/figures/v2_1_meme_risque_substack.png)
 
-## Et le but contre le cours du jeu ?
+## Sur le banc
 
-Il existe : quand une équipe domine nettement, 37 % des buts sont marqués par l'autre. Mais celle-ci marque moins souvent que dans un match équilibré : dominer n'expose pas plus.
+Ce que cela change, et ne change pas, pour un entraîneur :
 
-![Quand une équipe domine, plus d'un but sur trois est pour l'autre](outputs/figures/v2_4_cours_du_jeu_substack.png)
+- **0-0 à l'heure de jeu, et vous dominez : pas de panique.** L'équipe qui a nettement plus créé marque le but suivant 38 fois sur 100 et l'encaisse 22 fois. C'est ce qu'on attend d'équipes de cette force, ni plus ni moins.
+- **Le but contre le cours du jeu existe** : pendant une nette domination, 37 buts sur 100 sont pour l'autre équipe. Mais dominer n'expose pas plus que jouer un match équilibré.
+- **« Finissez vos actions » tient la route.** Une attaque perdue sans tirer est punie environ 2 fois plus souvent, dans les 30 secondes, qu'un tir sans but. Cela reste rare : 3 fois sur 1 000.
+- **Ce que l'étude ne dit pas** : s'il faut attaquer plus, ni combien de joueurs garder derrière. Le placement des joueurs n'est pas dans nos données.
 
-La synthèse complète est dans **[RESULTATS.md](RESULTATS.md)**.
+![Six phrases du foot, face aux données](outputs/figures/v2_5_croyances_substack.png)
 
-## Pourquoi on peut s'y fier
+## Dans le moteur
 
-- **Protocole écrit avant les résultats** : hypothèses, modèle, seuils et règle de verdict sont dans [PROTOCOLE.md](PROTOCOLE.md).
+**Les xG (buts attendus)** donnent à chaque tir sa chance d'être marqué : 0,5 xG, c'est une occasion qu'on marque une fois sur deux. Pour chaque équipe et chaque minute, on additionne les xG créés sans marquer depuis le dernier but, puis on regarde si elle encaisse à cette minute. On compare à score, minute, force des équipes et domination du jour comparables (régression de Poisson, erreurs groupées par match).
+
+**Résultat du test principal** : pour 1 xG gâché de plus, le risque d'encaisser est multiplié par **0,96 (0,91 à 1,02)**. Une hausse de 10 % ou plus est écartée. La catégorie prévue par notre règle est « non concluant », parce qu'un petit effet *protecteur* n'est pas tout à fait exclu. L'explication complète est dans [RESULTATS.md](RESULTATS.md).
+
+**Pourquoi s'y fier**
+
+- **Règle écrite avant les résultats** : hypothèses, modèle et seuils sont dans [PROTOCOLE.md](PROTOCOLE.md).
 - **Saisons séparées** : 2014/15 à 2016/17 pour choisir la méthode, 2017/18 à 2023/24 pour le verdict.
-- **Méthode testée sur des matchs simulés**, sans effet puis avec un effet connu. Aucun des 100 mondes simulés avec un effet de 1,10 ne donne un chiffre aussi bas que le nôtre.
-- **Limites publiées** : les six variantes prévues, et ce qui reste fragile.
+- **Méthode testée sur des matchs simulés**, sans effet puis avec un effet connu.
+- **Critiques publiées**, y compris celles qui nous donnent tort : [CRITIQUES.md](CRITIQUES.md).
 
-## Comment ça marche
+**Ce que les xG ne voient pas.** Ils ne comptent que les tirs. Or, sur 1 517 matchs, 64,5 % des attaques dangereuses (celles qui entrent dans la surface ou tentent d'y faire une passe) finissent sans tir : dernière passe ratée, ballon perdu, hors-jeu. On les a comptées à part, et l'adage ne revient pas : pour 10 attaques sans tir de plus, le risque est multiplié par 0,94 (0,80 à 1,11). À prendre avec prudence, car il n'y a qu'une saison.
 
-Pour chaque équipe et chaque minute, on compte les xG créés sans marquer depuis le dernier but, puis on regarde si elle encaisse à cette minute. On compare à score, minute, force des équipes et domination du jour comparables (régression de Poisson, erreurs groupées par match).
+![Près de deux attaques dangereuses sur trois échappent aux xG](outputs/figures/v2_4_attaques_invisibles_substack.png)
+
+## Ce que d'autres ont trouvé
+
+Nous n'avons pas trouvé d'étude qui teste directement cet adage avec une marge d'erreur. Les plus proches :
+
+- **La version italienne, « gol sbagliato, gol subito ».** [L'Ultimo Uomo](https://ultimouomo.com/possesso-palla-luoghi-comuni-statistiche) (2021) regarde les 5 minutes après une grosse occasion ratée en Serie A : on y encaisse plutôt moins que d'habitude. Même sens que nous, sans intervalle publié.
+- **L'élan psychologique.** [Gauriot et Page](https://ideas.repec.org/a/eee/jeborg/v149y2018icp137-168.html) (2018) comparent des tirs sur le poteau qui rentrent ou non : aucun signe qu'un but juste avant la mi-temps change la suite.
+- **Le passé d'un match change-t-il la suite ?** [Heuer et Rubner](https://arxiv.org/abs/1207.4471) (2012) posent la question sur une quarantaine de saisons de Bundesliga.
+- **La couverture derrière l'attaque.** [Forcher et ses collègues](https://www.jssm.org/jssm-22-707.xml%3EFulltext) (2023), sur 153 matchs de Bundesliga : récupérer le ballon au plus vite est ce qui compte le plus. C'est la pièce qui manque à nos données.
+- **Au-delà des tirs.** [Pipping-Gamón, Feng et Sabin](https://arxiv.org/abs/2512.00203) (2025, prépublication) proposent des xG qui comptent aussi les situations sans tir, grâce au suivi des joueurs.
+
+## Le code
 
 | Notebook | Contenu |
 | --- | --- |
@@ -32,9 +59,10 @@ Pour chaque équipe et chaque minute, on compte les xG créés sans marquer depu
 | [03_protocole](notebooks/03_protocole.ipynb) | Choix de méthode et simulations |
 | [04_resultats](notebooks/04_resultats.ipynb) | Les trois tests et le verdict |
 | [05_robustesse](notebooks/05_robustesse.ipynb) | Variantes, puis contrôle avec StatsBomb |
-| [06_figures](notebooks/06_figures.ipynb) | Les cinq figures |
+| [06_figures](notebooks/06_figures.ipynb) | Les cinq figures, et trois en annexe |
 | [07_critiques](notebooks/07_critiques.ipynb) | Réponses aux critiques : but « cash », cours du jeu, contres, saison 2024/25 |
 | [08_controles](notebooks/08_controles.ipynb) | Les réponses du notebook 07 passées à l'épreuve des matchs simulés |
+| [09_sans_tir](notebooks/09_sans_tir.ipynb) | Les attaques sans tir, invisibles pour les xG |
 
 Le code commun est dans `src/`, ses tests dans `tests/`, les réglages dans `config.yaml`.
 
@@ -52,19 +80,19 @@ python -m pytest tests
 jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
 ```
 
-La dernière commande exécute les notebooks de 01 à 08, dans l'ordre. Pour les lire ou les lancer un par un, ouvrir `notebooks/` dans VS Code. Les données sont téléchargées au premier passage : environ 10 Mo pour Understat, et 6 Go lus en flux pour StatsBomb (notebook 05, plus 400 Mo pour le 07). Les simulations des notebooks 03 et 08 sont déjà enregistrées ; les refaire prend environ une heure. Si un résultat change, relancer le notebook 06 après le 07 et le 08 : il lit leurs chiffres.
+La dernière commande exécute les notebooks de 01 à 09, dans l'ordre. Pour les lire ou les lancer un par un, ouvrir `notebooks/` dans VS Code. Les données sont téléchargées au premier passage : environ 10 Mo pour Understat, et 6 Go lus en flux pour StatsBomb (notebook 05, plus environ 400 Mo pour le 07 et autant pour le 09). Les simulations des notebooks 03 et 08 sont déjà enregistrées ; les refaire prend environ une heure. Si un résultat change, relancer le notebook 06 après les 07, 08 et 09 (il lit leurs chiffres), puis `python -m src.rapport` pour les textes.
 
 ## Données et droits
 
 - **Understat**, via [worldfootballR_data](https://github.com/JaseZiv/worldfootballR_data). Pas de licence claire : les données brutes ne sont pas republiées ici.
-- **[StatsBomb Open Data](https://github.com/statsbomb/open-data)**, pour les contrôles des notebooks 05 et 07 et la figure 5. Usage non commercial, selon leur [licence](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf). Les analyses et conclusions sont les nôtres, pas celles de StatsBomb.
+- **[StatsBomb Open Data](https://github.com/statsbomb/open-data)**, pour les notebooks 05, 07 et 09, et les figures 3, 4, 5 et « championnats ». Usage non commercial, selon leur [licence](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf). Les analyses et conclusions sont les nôtres, pas celles de StatsBomb.
 
   <a href="https://github.com/statsbomb/open-data"><img src="assets/logos/statsbomb_fond_clair.png" alt="Logo Hudl StatsBomb" width="220"></a>
 - **Polices** : Instrument Serif, Inter et IBM Plex Mono, sous licence OFL (`assets/polices/`).
 
 ## La première version
 
-Une v1 de ce projet concluait à un « mythe ». Elle avait des défauts de données et de méthode, listés dans [RESULTATS.md](RESULTATS.md). Elle reste consultable avec le tag `v1`.
+Une v1 de ce projet concluait à un « mythe ». C'était trop fort, et elle avait des défauts de données et de méthode, résumés dans [RESULTATS.md](RESULTATS.md). Elle reste consultable avec le tag `v1`.
 
 ## À propos
 
