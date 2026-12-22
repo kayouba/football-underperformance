@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from scipy import stats
 
 from src import analyses, donnees, modele, panel
 
@@ -195,3 +196,26 @@ def nouvelle_saison(cfg):
     retires = {"score faux": donnees.ecarts_score(m)["match_id"].tolist(), "xG absents": donnees.matchs_sans_xg(t)}
     m = m[~m["match_id"].isin(sum(retires.values(), []))].reset_index(drop=True)
     return panel.recalibrer(t[t["match_id"].isin(m["match_id"])]), m, retires
+
+
+def diagnostic_fenetres(p, duree=10, retards=(0, 1, 2, 4, 6, 9)):
+    """Après X6 : effet selon le début des fenêtres, puis risque à la minute t+k selon le xG gâché connu à t."""
+    g = p["encaisse"].to_numpy().reshape(-1, panel.MINUTES)
+    debuts, plus_tard = [], {}
+    for debut in range(duree):
+        k = (panel.MINUTES - debut) // duree
+        e = g[:, debut:debut + k * duree].reshape(-1, k, duree).max(axis=2).ravel()
+        ici = (p["minute"] >= debut) & (p["minute"] < debut + k * duree) & ((p["minute"] - debut) % duree == 0)
+        debuts.append(analyses.h1(p[ici].assign(encaisse=e))["rr"])
+    for k in retards:
+        e = np.hstack([g[:, k:], np.full((len(g), k), np.nan)]).ravel()
+        plus_tard[str(k)] = _simple(analyses.h1(p[~np.isnan(e)].assign(encaisse=e[~np.isnan(e)])))
+    return {"moyenne": float(np.exp(np.mean(np.log(debuts)))), "mini": min(debuts), "maxi": max(debuts), "retards": plus_tard}
+
+
+def heterogeneite(saisons):
+    """Test de Cochran : les effets par saison varient-ils plus que le hasard ne le permet ?"""
+    b = np.log([r["rr"] for r in saisons.values()])
+    w = (3.92 / np.log([r["haut"] / r["bas"] for r in saisons.values()])) ** 2
+    q = float((w * (b - (w * b).sum() / w.sum()) ** 2).sum())
+    return {"q": q, "ddl": len(b) - 1, "p": float(stats.chi2.sf(q, len(b) - 1))}

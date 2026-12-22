@@ -2,6 +2,8 @@
 
 import json
 
+import pandas as pd
+
 from src import analyses, donnees
 from src.figures import intervalle
 from src.style import nombre
@@ -14,12 +16,18 @@ def valeurs():
     cfg = donnees.charger_config()
     lire = lambda n: json.loads((donnees.RACINE / cfg["sorties"][n]).read_text(encoding="utf-8"))
     r, rob, ch = lire("resultats"), lire("robustesse"), lire("championnats")
-    h1, h2, h3 = r["h1"], r["h2"], r["h3"]
+    h1, h2, h3, x = r["h1"], r["h2"], r["h3"], lire("exploratoire")
     pct = lambda x, d=0: nombre(100 * x, d) + "\u00a0%"
     part = lambda c: f"{pct(h3[c]['part'])} ({nombre(100 * h3[c]['bas'])} à {nombre(100 * h3[c]['haut'])})"
     var = rob["variantes"]
     autres = [n for n, v in var.items() if not n.startswith("H2") and analyses.verdict(v) != h1["verdict"]]
     assert autres == ["xG bruts"] and h1["fragile"] and h1["haut"] / analyses.BIAIS < analyses.LIMITE  # le texte le suppose
+    simu = pd.read_csv(donnees.RACINE / cfg["sorties"]["simulations"]).query("vrai == 1")
+    flou = simu.apply(analyses.verdict, axis=1).eq("Non concluant").groupby(simu["forme"]).mean()
+    # Affirmations écrites en toutes lettres dans les modèles : on vérifie qu'elles restent vraies.
+    cash = x["x1"]["avec domination"]
+    assert cash["1 à 5 min"]["haut"] < 1 and x["x3"]["part_contre_cours"] > 1 / 3 and x["x10"]["bas"] < h1["rr"] < x["x10"]["haut"]
+    assert all(x["x2"][n]["ecart_bas"] < 0 < x["x2"][n]["ecart_haut"] for n in ("marque", "encaisse", "personne"))
     bas, haut = (f(ch, key=lambda n: ch[n]["rr"]) for f in (min, max))
     s = cfg["saisons"]["confirmation"]
     return {
@@ -36,6 +44,13 @@ def valeurs():
         "rouges": nombre(rob["statsbomb"]["StatsBomb, expulsions contrôlées"]["rr"], 2), "communs": nombre(rob["matchs_communs"]),
         "tournois": intervalle(rob["tournois"]), "tournois_matchs": rob["tournois"]["matchs"],
         "ch_bas": f"{nombre(ch[bas]['rr'], 2)} ({bas})", "ch_haut": f"{nombre(ch[haut]['rr'], 2)} ({haut})",
+        "cash": intervalle(cash["1 à 5 min"]), "cash_tard": intervalle(cash["11 à 15 min"]),
+        "att_marque": pct(x["x2"]["marque"]["attendu"]), "att_encaisse": pct(x["x2"]["encaisse"]["attendu"]),
+        "contre_cours": pct(x["x3"]["part_contre_cours"]), "cours_domine": pct(x["x3"]["taux10_domine_encaisse"], 1), "cours_equilibre": pct(x["x3"]["taux10_equilibre"], 1),
+        "contre_but": intervalle(x["x4"]["rr_but"]), "additionnel": intervalle(x["x5"]),
+        "fenetres": f"{nombre(x['x6']['rr'], 2)} ({nombre(x['x6']['bas'], 2)} à {nombre(x['x6']['haut'], 3)})",
+        "zero": intervalle(x["x7"]["à 0-0"]), "nouveaux": intervalle(x["x10"]), "nouveaux_matchs": x["x10"]["matchs"],
+        "simu_bas": nombre(100 * flou["match"]), "simu_haut": pct(flou["periode"]), "stabilite_p": nombre(x["x8_test"]["p"], 2),
         "periode": f"{s[0]}/{(s[0] + 1) % 100} à {s[-1]}/{(s[-1] + 1) % 100}"}
 
 

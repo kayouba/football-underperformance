@@ -2,7 +2,7 @@
 
 Une équipe qui crée des occasions sans marquer devient-elle plus vulnérable ? Test sur **{{matchs}} matchs** des cinq grands championnats, de {{periode}}.
 
-**Réponse courte : on n'en voit pas la trace.** Pour chaque xG gâché, le risque d'encaisser est multiplié par **{{h1}}**. Une hausse de {{limite}} ou plus est exclue. Selon la règle fixée d'avance, le verdict officiel est « {{verdict}} », car un petit effet inverse reste possible.
+**Réponse courte : on n'en voit pas la trace.** Pour chaque xG gâché, le risque d'encaisser est multiplié par **{{h1}}**. Notre méthode exclut une hausse de {{limite}} ou plus ; une autre façon de compter la place tout juste à la limite. Selon la règle fixée d'avance, le verdict officiel est « {{verdict}} », car un petit effet inverse reste possible.
 
 ![Gâcher des occasions n'augmente pas nettement le risque d'encaisser](outputs/figures/v2_1_resultat_substack.png)
 
@@ -27,6 +27,7 @@ Pour chaque équipe et chaque minute, on compte les xG créés sans marquer depu
 | [04_resultats](notebooks/04_resultats.ipynb) | Les trois tests et le verdict |
 | [05_robustesse](notebooks/05_robustesse.ipynb) | Variantes, puis contrôle avec StatsBomb |
 | [06_figures](notebooks/06_figures.ipynb) | Les cinq figures |
+| [07_critiques](notebooks/07_critiques.ipynb) | Réponses aux critiques : but « cash », cours du jeu, contres, saison 2024/25 |
 
 Le code commun est dans `src/`, ses tests dans `tests/`, les réglages dans `config.yaml`.
 
@@ -44,7 +45,7 @@ python -m pytest tests
 jupyter notebook notebooks/
 ```
 
-Exécuter les notebooks de 01 à 06. Les données sont téléchargées au premier passage : environ 10 Mo pour Understat, et 6 Go lus en flux pour StatsBomb (notebook 05). Les simulations du notebook 03 sont déjà enregistrées ; les refaire prend une trentaine de minutes.
+Exécuter les notebooks de 01 à 07. Les données sont téléchargées au premier passage : environ 10 Mo pour Understat, et 6 Go lus en flux pour StatsBomb (notebook 05, plus 400 Mo pour le 07). Les simulations du notebook 03 sont déjà enregistrées ; les refaire prend une trentaine de minutes.
 
 ## Données et droits
 
