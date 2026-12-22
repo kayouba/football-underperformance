@@ -26,3 +26,18 @@ zone_mi_temps: [45, 52]
 sorties:
   tirs: "data/processed/tirs.parquet"
   matchs: "data/processed/matchs.parquet"
+  simulations: "outputs/simulations.csv"
+  simulations_modeles: "outputs/simulations_modeles.csv"
+
+# Simulations du notebook 03. rr = vrai effet injecté, n = nombre de mondes simulés.
+simulations:
+  saisons: 7          # rejoue le calendrier d'exploration jusqu'à la taille de la confirmation
+  processus: 4
+  plan:
+    - {rr: 1.0, forme: match, n: 200}
+    - {rr: 1.0, forme: periode, n: 100}
+    - {rr: 1.1, forme: match, n: 100}
+    - {rr: 1.25, forme: match, n: 50}
+  plan_modeles:       # taille de l'exploration, plusieurs modèles sur les mêmes mondes
+    - {rr: 1.0, forme: aucune, n: 40}
+    - {rr: 1.0, forme: match, n: 60}

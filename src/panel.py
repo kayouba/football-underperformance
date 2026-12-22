@@ -19,17 +19,18 @@ def horloge(tirs):
 
 
 def force_equipes(tirs, matchs, col="xg_cal"):
-    """xG pour et contre par match de chaque équipe sur les AUTRES matchs de la saison."""
+    """xG pour, xG contre et tirs par match de chaque équipe sur les AUTRES matchs de la saison."""
     jeu = tirs[tirs["est_tir"] & ~tirs["penalty"]]
-    total = jeu.groupby(["match_id", "camp"])[col].sum().unstack(fill_value=0.0).reindex(matchs["match_id"], fill_value=0.0)
-    xg = total[["h", "a"]].to_numpy()
+    par_match = jeu.groupby(["match_id", "camp"])[col]
+    xg, tirs_ = (t.unstack(fill_value=0.0).reindex(matchs["match_id"], fill_value=0.0)[["h", "a"]].to_numpy(float)
+                 for t in (par_match.sum(), par_match.size()))
     m = matchs[["match_id", "championnat", "saison"]].reset_index(drop=True)
-    lignes = pd.concat([m.assign(camp=c, club=matchs[n].to_numpy(), pour=xg[:, i], contre=xg[:, 1 - i])
+    lignes = pd.concat([m.assign(camp=c, club=matchs[n].to_numpy(), pour=xg[:, i], contre=xg[:, 1 - i], tirs=tirs_[:, i])
                         for i, (c, n) in enumerate((("h", "dom"), ("a", "ext")))], ignore_index=True)
     g = lignes.groupby(["championnat", "saison", "club"])
-    for c in ("pour", "contre"):
+    for c in ("pour", "contre", "tirs"):
         lignes[c] = (g[c].transform("sum") - lignes[c]) / (g[c].transform("size") - 1)
-    return lignes.set_index(["match_id", "camp"])[["pour", "contre"]]
+    return lignes.set_index(["match_id", "camp"])[["pour", "contre", "tirs"]]
 
 
 def _derniere_valeur(valeurs, lignes, minutes, n):
@@ -69,7 +70,18 @@ def etats(tirs, matchs, col="xg_cal"):
         e[f"buts_{camp}"] = buts
         e[f"score_{camp}"] = _avant(buts.cumsum(axis=1))
         e[f"gache_{camp}"] = _avant(total - au_but)
+        e[f"cree_{camp}"] = _avant(total)
+        nombre = np.zeros((n, MINUTES))
+        tire = (utile > 0).to_numpy()
+        np.add.at(nombre, (i[tire], minute[tire]), 1)
+        e[f"tirs_{camp}"] = _avant(nombre.cumsum(axis=1))
     return e
+
+
+def _repeter(colonne):
+    """Répète une catégorie sur les 90 minutes, sans recopier le texte (mémoire)."""
+    c = pd.Categorical(colonne)
+    return pd.Categorical.from_codes(np.repeat(c.codes, MINUTES), c.categories)
 
 
 def construire(tirs, matchs, col="xg_cal"):
@@ -86,10 +98,13 @@ def construire(tirs, matchs, col="xg_cal"):
             "match": np.repeat(np.arange(n), MINUTES), "minute": minute, "domicile": float(camp == "h"),
             "encaisse": (e[f"buts_{adv}"] > 0).ravel().astype(float),
             "gache": e[f"gache_{camp}"].ravel(), "gache_adv": e[f"gache_{adv}"].ravel(),
+            "cree": e[f"cree_{camp}"].ravel(), "cree_adv": e[f"cree_{adv}"].ravel(),
+            "tirs": e[f"tirs_{camp}"].ravel(), "tirs_adv": e[f"tirs_{adv}"].ravel(),
+            "moy_tirs": np.repeat(f[:, 2], MINUTES), "moy_tirs_adv": np.repeat(g[:, 2], MINUTES),
             "ecart": (e[f"score_{camp}"] - e[f"score_{adv}"]).ravel(),
             "depuis_but": minute - e["dernier_but"].ravel(),
             "att": np.repeat(np.log(f[:, 0]), MINUTES), "def": np.repeat(np.log(f[:, 1]), MINUTES),
             "att_adv": np.repeat(np.log(g[:, 0]), MINUTES), "def_adv": np.repeat(np.log(g[:, 1]), MINUTES),
-            "championnat": np.repeat(matchs["championnat"].to_numpy(), MINUTES),
-            "saison": np.repeat(matchs["saison"].to_numpy(), MINUTES)}))
+            "championnat": _repeter(matchs["championnat"]),
+            "saison": _repeter(matchs["saison"])}))
     return pd.concat(blocs, ignore_index=True)

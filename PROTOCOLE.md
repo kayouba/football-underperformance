@@ -1,0 +1,107 @@
+# Protocole : « si tu ne marques pas, tu encaisses »
+
+Statut : **définitif**, validé par Kayou le 22 décembre 2026, avant toute estimation sur les saisons de confirmation.
+
+## 1. Ce qu'on savait déjà
+
+Ce protocole n'est pas écrit à l'aveugle.
+
+- **La v1** concluait à un « mythe », avec des effets souvent négatifs. 230 des 12 607 matchs de la confirmation y figuraient déjà (Barça, PSG, Leverkusen), soit 1,8 %.
+- **L'exploration** (2014/15 à 2016/17) a été analysée dans les notebooks 02 et 03. L'effet y va plutôt à l'inverse de l'adage. Ces saisons ne servent pas au verdict.
+- **Sur la confirmation** (2017/18 à 2023/24), seuls des contrôles qualité ont été faits : score, nombre de matchs, calibration des xG. Aucun lien entre occasions gâchées et buts encaissés n'y a été calculé dans la v2.
+- **Le contrôle de la domination du jour** a été ajouté après des simulations, et non d'après son effet sur de vraies données (notebook 03).
+
+## 2. Données
+
+- Source : Understat, via worldfootballR_data (archive figée, empreintes vérifiées). Cinq grands championnats.
+- Exclus : 5 matchs au score faux (2014/15) et 2 matchs sans xG (Chievo-Udinese 2017/18, Girona-Alavés 2023/24). Confirmation : **12 605 matchs**.
+- Temps observé : minutes Understat **0 à 89**, soit les 90 minutes réglementaires. Les tirs du temps additionnel de la 1re période, quand on les reconnaît, sont rangés à la minute 44.
+- xG recalibrés : multipliés, pour chaque saison, par le ratio buts / xG hors penalty de cette saison.
+
+## 3. H1, test principal : l'accumulation
+
+**Question.** À contexte comparable, une équipe qui a accumulé plus de xG sans marquer encaisse-t-elle plus vite ?
+
+| Élément | Définition |
+| --- | --- |
+| Unité | Équipe × minute |
+| Résultat | L'équipe encaisse au moins un but à cette minute, buts contre son camp compris |
+| Exposition | xG hors penalty de l'équipe depuis le dernier but du match, connus **avant** la minute |
+| Modèle | Régression de Poisson, un effet libre pour chaque minute, erreurs groupées par match |
+| Effet rapporté | Risque relatif pour +1 xG gâché, intervalle à 95 % |
+
+**Contrôles**
+1. Temps depuis le dernier but, en 6 tranches (bornes 5, 10, 20, 30 et 45 minutes).
+2. Écart au score, en 5 classes (de −2 ou moins à +2 ou plus), et domicile.
+3. Force des deux équipes : logarithme des xG pour et contre par match, sur les **autres** matchs de la saison.
+4. Championnat et saison.
+5. xG adverses depuis le dernier but.
+6. Domination du jour : xG et tirs créés depuis le coup d'envoi par chaque équipe, sans remise à zéro, comparés à son habitude.
+
+**Règle de verdict**, appliquée une seule fois à la confirmation :
+
+| Intervalle à 95 % du risque relatif | Verdict |
+| --- | --- |
+| Entièrement au-dessus de 1,10 | **Confirmé** |
+| Entièrement en dessous de 1/1,10 | **L'inverse est vrai** |
+| Entièrement entre 1/1,10 et 1,10 | **Non soutenu** : pas d'effet qui compte |
+| Tout autre cas | **Non concluant**, en précisant ce qu'on peut exclure |
+
+**Limite d'interprétation.** H1 compare des équipes qui ont plus ou moins créé sans marquer. Un verdict « l'inverse est vrai » voudrait dire que ces équipes encaissent moins, **pas** que rater protège.
+
+**Biais connu.** Dans les mondes simulés (notebook 03), la méthode donne en moyenne 0,99 quand la vérité vaut 1, et 0,96 si la domination change à la mi-temps. Elle sous-estime aussi un peu les effets injectés (1,08 pour 1,10). Donc, en plus du verdict officiel, on refait le calcul en divisant l'effet et son intervalle par 0,96. Si le verdict change, il est publié avec la mention **« fragile »**.
+
+**Ce que la règle peut donner.** Sur 300 mondes sans effet, elle n'a jamais dit « confirmé » ni « l'inverse est vrai ». Mais elle a dit « non concluant » dans 37 % des cas, ou 55 % avec une domination changeante. Un effet de 1,10 est distingué de 1 dans 73 % des cas, et un effet de 1,25 est « confirmé » dans 90 % des cas.
+
+La forme de l'effet est aussi publiée par tranches de xG gâché : 0 ; 0 à 0,25 ; 0,25 à 0,5 ; 0,5 à 1 ; 1 à 1,5 ; plus de 1,5. Elle ne change pas le verdict.
+
+## 4. H2, test secondaire : ratée ou marquée
+
+- **Cas étudiés** : tirs hors penalty à xG brut ≥ 0,3, minutes 0 à 79. Si une équipe en a plusieurs dans la même minute, on garde le dernier.
+- **Résultat** : l'équipe encaisse entre ce tir et la fin de la 10e minute suivante.
+- **Comparaison** : ratée contre marquée, régression de Poisson, erreurs groupées par match.
+- **Contrôles** : xG du tir, minute (tranches de 15), écart au score avant le tir, domicile, force des deux équipes, domination du jour, championnat et saison.
+- **Effet rapporté** : risque relatif, ratée par rapport à marquée, et les deux pourcentages bruts.
+- **Interprétation** : marquer change le score et donne l'engagement à l'adversaire. Le test compare deux suites de match, il n'isole pas un effet mental. Pas de verdict.
+
+## 5. H3, chiffre descriptif
+
+- **Cas étudiés** : matchs à 0-0 après 60 minutes, où une équipe a au moins 0,5 xG recalibré de plus que l'autre, hors penalty.
+- **Résultat** : qui marque le but suivant avant la 90e minute (l'équipe qui a créé plus, l'autre, ou personne).
+- **Présentation** : trois pourcentages avec leurs intervalles à 95 %, sans contrôle de la force, et présentés comme tels.
+
+## 6. Analyses de sensibilité
+
+Six, pas une de plus, toutes publiées :
+
+1. H1 seulement à égalité.
+2. H1 sans les minutes 44 à 52 (mi-temps mélangées).
+3. H1 avec les xG bruts, non recalibrés.
+4. H1 sans le contrôle de domination du jour.
+5. H1 avec les penalties dans l'exposition.
+6. H2 avec un seuil de grosse occasion à 0,2.
+
+Elles ne changent pas le verdict. Si l'une d'elles donnerait un autre verdict, c'est écrit à côté du résultat principal.
+
+Les expulsions sont absentes de la source. Elles seront contrôlées à la minute sur StatsBomb, séparément. StatsBomb ne change pas le verdict.
+
+## 7. Règles d'exécution
+
+- Le code de H1, H2 et H3 est écrit et testé sur l'exploration, commité, puis lancé **une fois** sur la confirmation.
+- La p-value est bilatérale et secondaire. Aucun chiffre publié n'est tapé à la main.
+- Tout changement après le commit de ce fichier est daté et justifié ci-dessous.
+
+## 8. Écarts au brief, décidés avant la confirmation
+
+| Brief | Protocole | Raison |
+| --- | --- | --- |
+| Minutes 1 à 90 | Minutes 0 à 89 | Understat compte à partir de 0 |
+| Force par les cotes d'avant-match | xG des autres matchs de la saison | Conditions d'usage de football-data.co.uk |
+| Rejouer les vrais tirs dans les simulations | Simuler aussi les tirs | Les vrais tirs contiennent déjà l'effet cherché |
+| Pas de contrôle du temps depuis le dernier but | Ajouté | Lié mécaniquement au xG gâché |
+| Pas de contrôle de la domination du jour | Ajouté | Sans lui, le modèle trouve un effet dans des mondes qui n'en ont pas |
+| Variante sans les matchs avec expulsion | Reportée sur StatsBomb | Donnée absente d'Understat |
+
+## 9. Journal des changements
+
+Aucun.

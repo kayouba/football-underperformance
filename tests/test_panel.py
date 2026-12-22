@@ -60,6 +60,12 @@ def test_fin_a_la_90e_minute_et_mi_temps():
     assert e["gache_a"][0, 46] == pytest.approx(0.1)
 
 
+def test_domination_sans_remise_a_zero():
+    e = panel.etats(match([tir(10, "h", 0.4), tir(20, "a", 0.3, but=True), tir(30, "h", 0.1)]), matchs())
+    assert e["cree_h"][0, 31] == pytest.approx(0.5) and e["tirs_h"][0, 31] == 2 and e["tirs_h"][0, 30] == 1
+    assert e["gache_h"][0, 31] == pytest.approx(0.1)
+
+
 def test_match_sans_tir_d_une_equipe():
     e = panel.etats(match([tir(10, "h", 0.4)], match_id=2), matchs(2))
     assert e["gache_h"][0].sum() == 0 and e["gache_a"].sum() == 0 and e["gache_h"][1, 11] == 0.4
