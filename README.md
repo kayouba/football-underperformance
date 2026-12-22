@@ -1,161 +1,62 @@
-# "Si tu ne marques pas, tu encaisses" — Mythe ou réalité ?
+# « Si tu ne marques pas, tu encaisses » : vrai ou faux ?
 
-> Test empirique de l'adage le plus célèbre du football sur **70 000 tirs**, **2 800 matchs** et **11 compétitions**.
+Une équipe qui crée des occasions sans marquer devient-elle plus vulnérable ? Test sur **12 605 matchs** des cinq grands championnats, de 2017/18 à 2023/24.
 
-![Verdict: Mythe](https://img.shields.io/badge/Verdict-MYTHE-red?style=for-the-badge)
-![Python](https://img.shields.io/badge/Python-3.9+-blue?style=flat-square&logo=python)
-![Pandas](https://img.shields.io/badge/Pandas-2.0+-150458?style=flat-square&logo=pandas)
-![StatsBomb](https://img.shields.io/badge/Data-StatsBomb-green?style=flat-square)
+**Réponse courte : on n'en voit pas la trace.** Pour chaque xG gâché, le risque d'encaisser est multiplié par **0,96 (0,91 à 1,02)**. Une hausse de 10 % ou plus est exclue. Selon la règle fixée d'avance, le verdict officiel est « non concluant », car un petit effet inverse reste possible.
 
----
+![Gâcher des occasions n'augmente pas nettement le risque d'encaisser](outputs/figures/v2_1_resultat_substack.png)
 
-## En bref
+La synthèse d'une page est dans **[RESULTATS.md](RESULTATS.md)**.
 
-Tous les fans de foot l'ont entendu : *« Si tu ne marques pas, tu vas encaisser. »* Les commentateurs le répètent à chaque occasion ratée. Mais est-ce **vraiment vrai** ?
+## Pourquoi on peut s'y fier
 
-À partir des données event-level de StatsBomb (1958–2024 — La Liga, Premier League, Serie A, Bundesliga, Ligue 1, Coupe du Roi, finales de Ligue des Champions, Coupe du Monde, Euro, CAN, Copa America), j'ai construit un pipeline statistique complet pour tester cette affirmation.
+- **Protocole écrit avant les résultats** : hypothèses, modèle, seuils et règle de verdict sont dans [PROTOCOLE.md](PROTOCOLE.md).
+- **Saisons séparées** : 2014/15 à 2016/17 pour choisir la méthode, 2017/18 à 2023/24 pour le verdict.
+- **Méthode testée sur des matchs simulés**, sans effet puis avec un effet connu.
+- **Limites publiées** : les six variantes prévues, et ce qui reste fragile.
 
-**Le verdict :** l'adage est un **mythe statistique**. Les équipes qui accumulent du xG sans marquer ne deviennent pas plus vulnérables défensivement — l'effet observé s'explique entièrement par le hasard et le confounding de la force des équipes.
+## Comment ça marche
 
----
+Pour chaque équipe et chaque minute, on compte les xG créés sans marquer depuis le dernier but, puis on regarde si elle encaisse à cette minute. On compare à score, minute, force des équipes et domination du jour comparables (régression de Poisson, erreurs groupées par match).
 
-## Visuel principal
+| Notebook | Contenu |
+| --- | --- |
+| [01_donnees](notebooks/01_donnees.ipynb) | Collecte et contrôles qualité |
+| [02_exploration](notebooks/02_exploration.ipynb) | xG, buts, calibration, premières saisons |
+| [03_protocole](notebooks/03_protocole.ipynb) | Choix de méthode et simulations |
+| [04_resultats](notebooks/04_resultats.ipynb) | Les trois tests et le verdict |
+| [05_robustesse](notebooks/05_robustesse.ipynb) | Variantes, puis contrôle avec StatsBomb |
+| [06_figures](notebooks/06_figures.ipynb) | Les cinq figures |
 
-![Infographie principale](outputs/figures/pub_14_mega_summary.png)
-
----
-
-## Méthodologie
-
-Une approche statistique multi-couches pour garantir la robustesse de la conclusion :
-
-| Étape | Méthode | Objectif |
-|---|---|---|
-| **1. Descriptif** | Event study (traité vs contrôle) | Détection initiale du signal |
-| **2. Stratification** | Stratification par score state | Contrôler le contexte de match |
-| **3. Non-paramétrique** | Test de permutation (10 000 itérations) | Pas d'hypothèse distributionnelle |
-| **4. Tests multiples** | Correction Benjamini-Hochberg | Éviter les faux positifs |
-| **5. Régression** | Logistique avec clustered SE | Contrôler les variables confondantes |
-| **6. Prédictif** | Cross-validation GroupKFold (AUC) | Mesurer le vrai pouvoir prédictif |
-| **7. Causal** | **Null model Bernoulli (500 simulations)** | **Le test décisif** |
-
-Le null model Bernoulli est la pièce maîtresse : chaque tir est re-simulé comme `Bernoulli(xG)`, l'underperformance est recalculée, et l'effet est mesuré dans un monde de pur hasard. Comparer cette distribution nulle à l'effet observé permet de savoir si le pattern est réel ou si ce n'est qu'une régression mécanique vers la moyenne.
-
----
-
-## Résultats clés
-
-### 1. La « malédiction de l'occasion ratée » n'existe pas
-Après une grosse occasion (xG ≥ 0.4) **ratée** : 9.9% de risque de concéder dans les 10 minutes.
-Après une grosse occasion **marquée** : 9.3%.
-**Aucune différence significative.**
-
-### 2. Rater un penalty te *protège*
-- Après un penalty **raté** : 5.2% de risque de concéder
-- Après un penalty **marqué** : 8.7%
-
-Contre-intuitif mais logique : marquer pousse l'adversaire à se découvrir.
-
-### 3. Le « siège » ne casse pas les défenses
-Que l'équipe ait tiré 0 ou 10+ fois sans marquer, le risque de concéder reste plat autour de la moyenne (~14%).
-
-### 4. Le résultat tient à travers les ligues et les époques
-Forest plot sur 11 compétitions : **7 sur 11** montrent un effet *négatif* (gaspiller protège même légèrement), significatif dans 5 d'entre elles. La seule compétition où l'effet va significativement dans le sens de l'adage est la Coupe du Roi, sur 3 matchs seulement. Globalement, l'effet est statistiquement indistinguable de zéro dans un monde Bernoulli.
-
-### 5. Le piège du paradoxe de Simpson
-Au niveau **équipe**, on observe une corrélation positive (r=0.31) entre gaspillage et concession. Mais elle disparaît dès qu'on analyse **minute par minute** au sein d'un même match. La corrélation au niveau équipe reflète la **force globale** de l'équipe, pas un mécanisme causal.
-
----
-
-## Stack technique
-
-```
-Python 3.9+
-├── Données :    pandas, numpy, pyarrow
-├── Stats :      scipy, statsmodels, scikit-learn
-├── Survie :     lifelines
-├── Viz :        matplotlib, seaborn
-├── Source :     statsbombpy (StatsBomb Open Data)
-└── Workflow :   Jupyter, Git
-```
-
----
-
-## Structure du projet
-
-```
-football-underperformance/
-├── config.yaml                 # Paramètres centralisés
-├── src/
-│   ├── collect.py              # Collecte StatsBomb (avec cache)
-│   ├── clean.py                # Nettoyage + rapport qualité automatique
-│   ├── features.py             # Construction des timelines minute-par-minute
-│   ├── analysis.py             # Window analysis, permutation, stratification
-│   └── models.py               # Régression logistique, survie, null model
-├── notebooks/
-│   ├── 01_data_exploration.ipynb
-│   ├── 02_feature_engineering.ipynb
-│   ├── 03_descriptive_analysis.ipynb
-│   ├── 04_modeling.ipynb
-│   ├── 05_publication_visuals.ipynb
-│   ├── 06_multi_league.ipynb
-│   └── 07_deep_dive.ipynb
-├── data/                       # (gitignore — régénérable depuis StatsBomb)
-├── outputs/figures/            # Toutes les figures
-└── tests/                      # Tests unitaires
-```
-
----
+Le code commun est dans `src/`, ses tests dans `tests/`, les réglages dans `config.yaml`.
 
 ## Reproduire
+
+Il faut Python 3.12.
 
 ```bash
 git clone https://github.com/kayouba/football-underperformance.git
 cd football-underperformance
-
-python3 -m venv .venv
-source .venv/bin/activate
+python3.12 -m venv .venv-v2
+source .venv-v2/bin/activate
 pip install -r requirements.txt
-
-# Exécuter les notebooks dans l'ordre 01 à 07
+python -m pytest tests
 jupyter notebook notebooks/
 ```
 
-Temps total : ~45 min sur un Mac récent (le bottleneck est le null model Bernoulli avec 500 simulations).
+Exécuter les notebooks de 01 à 06. Les données sont téléchargées au premier passage : environ 10 Mo pour Understat, et 6 Go lus en flux pour StatsBomb (notebook 05). Les simulations du notebook 03 sont déjà enregistrées ; les refaire prend une trentaine de minutes.
 
----
+## Données et droits
 
-## Ce que ce projet démontre
+- **Understat**, via [worldfootballR_data](https://github.com/JaseZiv/worldfootballR_data). Pas de licence claire : les données brutes ne sont pas republiées ici.
+- **[StatsBomb Open Data](https://github.com/statsbomb/open-data)**, pour les contrôles du notebook 05 et la figure 5.
+- **Polices** : Instrument Serif, Inter et IBM Plex Mono, sous licence OFL (`assets/polices/`).
 
-Pour les recruteurs qui scannent rapidement :
+## La première version
 
-| Compétence | Où la voir |
-|---|---|
-| **Pipeline end-to-end** | `src/`, de la donnée brute aux figures finales |
-| **Rigueur statistique** | Correction tests multiples, clustered SE, GroupKFold CV |
-| **Pensée causale** | Stratification, null models, conscience du paradoxe de Simpson |
-| **Qualité du code** | OOP modulaire, type hints, logging, tests, config-driven |
-| **Communication** | Visualisations publication-ready, narration data-driven |
-| **Connaissance métier** | Sémantique du xG, confounders de game state, raisonnement foot |
-
----
-
-## Pour aller plus loin
-
-- [ ] Construire un modèle xG custom (au lieu d'utiliser celui de StatsBomb)
-- [ ] API d'inférence en temps réel
-- [ ] Même analyse sur basketball / hockey pour comparaison cross-sport
-
----
+Une v1 de ce projet concluait à un « mythe ». Elle avait des défauts de données et de méthode, listés dans [RESULTATS.md](RESULTATS.md). Elle reste consultable avec le tag `v1`.
 
 ## À propos
 
-**Kayou Ba** — Data Analyst / Data Scientist
-🎓 Master MIAGE, Université de Bordeaux
-🔗 [Portfolio](https://kayouba.pro) · [GitHub](https://github.com/kayouba) · [LinkedIn](https://www.linkedin.com/in/kayouba/)
-
-Ce projet fait partie d'un portfolio orienté sports analytics et inférence causale rigoureuse. Intéressé par ce type de travail ? N'hésitez pas à me contacter.
-
----
-
-*Données : [StatsBomb Open Data](https://github.com/statsbomb/open-data) — utilisées sous leur licence publique.*
+**Kayou Ba**, Data Analyst / Data Scientist. Master MIAGE, Université de Bordeaux.
+[Portfolio](https://kayouba.pro) · [GitHub](https://github.com/kayouba) · [LinkedIn](https://www.linkedin.com/in/kayouba/)

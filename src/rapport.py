@@ -1,0 +1,56 @@
+"""Écrit RESULTATS.md et README.md à partir des fichiers de résultats : aucun chiffre tapé à la main."""
+
+import json
+
+from src import analyses, donnees
+from src.figures import intervalle
+from src.style import nombre
+
+MODELES = donnees.RACINE / "src/modeles_texte"
+
+
+def valeurs():
+    """Tous les chiffres cités dans les textes, déjà mis en forme."""
+    cfg = donnees.charger_config()
+    lire = lambda n: json.loads((donnees.RACINE / cfg["sorties"][n]).read_text(encoding="utf-8"))
+    r, rob, ch = lire("resultats"), lire("robustesse"), lire("championnats")
+    h1, h2, h3 = r["h1"], r["h2"], r["h3"]
+    pct = lambda x, d=0: nombre(100 * x, d) + "\u00a0%"
+    part = lambda c: f"{pct(h3[c]['part'])} ({nombre(100 * h3[c]['bas'])} à {nombre(100 * h3[c]['haut'])})"
+    var = rob["variantes"]
+    autres = [n for n, v in var.items() if not n.startswith("H2") and analyses.verdict(v) != h1["verdict"]]
+    assert autres == ["xG bruts"] and h1["fragile"] and h1["haut"] / analyses.BIAIS < analyses.LIMITE  # le texte le suppose
+    bas, haut = (f(ch, key=lambda n: ch[n]["rr"]) for f in (min, max))
+    s = cfg["saisons"]["confirmation"]
+    return {
+        "Verdict": h1["verdict"], "verdict": h1["verdict"].lower(), "verdict_corrige": h1["verdict_corrige"].lower(), "h1": intervalle(h1), "h1_rr": nombre(h1["rr"], 2),
+        "h1_bas3": nombre(h1["bas"], 3), "h1_haut3": nombre(h1["haut"], 3), "limite_bas3": nombre(1 / analyses.LIMITE, 3), "limite": pct(analyses.LIMITE - 1),
+        "rare": pct(sum(t["minutes"] for t in r["h1_tranches"] if t["tranche"] in ("1 à 1,5", "plus de 1,5")) / h1["lignes"], 1),
+        "matchs": nombre(h1["matchs"]), "p": nombre(h1["p"], 2), "buts": nombre(h1["buts"]),
+        "h2": intervalle(h2), "h2_ratee": pct(h2["taux_ratee"], 1), "h2_marquee": pct(h2["taux_marquee"], 1), "h2_matchs": nombre(h2["matchs"]),
+        "h2_corrige": intervalle(rob["hors_protocole_h2"]), "arret": nombre(rob["hors_protocole_h2"]["arret_median_s"]),
+        "h3_marque": part("marque"), "h3_encaisse": part("encaisse"), "h3_personne": part("personne"), "h3_matchs": nombre(h3["matchs"]),
+        "h3_marque_part": pct(h3["marque"]["part"]), "h3_encaisse_part": pct(h3["encaisse"]["part"]),
+        "sans_domination": nombre(var["Sans contrôle de domination"]["rr"], 2), "xg_bruts": intervalle(var["xG bruts"]),
+        "us15": nombre(rob["statsbomb"]["Understat"]["rr"], 2), "sb15": nombre(rob["statsbomb"]["StatsBomb"]["rr"], 2),
+        "rouges": nombre(rob["statsbomb"]["StatsBomb, expulsions contrôlées"]["rr"], 2), "communs": nombre(rob["matchs_communs"]),
+        "tournois": intervalle(rob["tournois"]), "tournois_matchs": rob["tournois"]["matchs"],
+        "ch_bas": f"{nombre(ch[bas]['rr'], 2)} ({bas})", "ch_haut": f"{nombre(ch[haut]['rr'], 2)} ({haut})",
+        "periode": f"{s[0]}/{(s[0] + 1) % 100} à {s[-1]}/{(s[-1] + 1) % 100}"}
+
+
+def generer():
+    """Texte final de chaque document : le modèle, où chaque {{nom}} est remplacé par sa valeur."""
+    textes = {}
+    for nom in ("RESULTATS.md", "README.md"):
+        t = (MODELES / nom).read_text(encoding="utf-8")
+        for cle, v in valeurs().items():
+            t = t.replace("{{" + cle + "}}", str(v))
+        assert "{{" not in t, f"valeur inconnue dans {nom}"
+        textes[nom] = t
+    return textes
+
+
+if __name__ == "__main__":
+    for nom, texte in generer().items():
+        (donnees.RACINE / nom).write_text(texte, encoding="utf-8")

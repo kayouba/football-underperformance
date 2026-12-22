@@ -78,11 +78,16 @@ def cadre(format_, titre, sous_titre, source, note="", gauche=0.05, logo=False):
     pied = dict(family=MONO, fontsize=taille * 0.68, color=theme["discret"], linespacing=1.5)
     droite = fig.text(0.95, 0.035, MARQUE, ha="right", va="bottom", **pied)
     if logo and LOGO_STATSBOMB.exists():
-        zone = fig.add_axes([0.77, 0.03, 0.18, 0.05])
-        zone.imshow(plt.imread(LOGO_STATSBOMB))
+        image = plt.imread(LOGO_STATSBOMB)
+        haut = 0.2 * l * image.shape[0] / image.shape[1] / h
+        # Le logo n'est jamais recoloré : sur fond nuit, il est posé sur une plaque claire.
+        plaque = fig.add_axes([0.73, 0.03, 0.22, haut + 0.028], facecolor=PAPIER["fond"], xticks=[], yticks=[])
+        plaque.spines[:].set_visible(False)
+        zone = fig.add_axes([0.74, 0.044, 0.2, haut])
+        zone.imshow(image, aspect="auto", interpolation="antialiased")
         zone.axis("off")
-        droite.set_position((0.95, 0.09))
-    t = fig.text(0.05, 0.035, _couper(fig, source, 0.68 if logo or MARQUE else 0.9, **pied), va="bottom", **pied)
+        droite.set_position((0.95, haut + 0.07))
+    t = fig.text(0.05, 0.035, _couper(fig, source, 0.65 if logo or MARQUE else 0.9, **pied), va="bottom", **pied)
     sol = t.get_window_extent(fig.canvas.get_renderer()).y1 / fig.bbox.height + 0.03
     if note:
         style_note = dict(fontsize=taille * 0.88, color=theme["texte"], linespacing=1.45)

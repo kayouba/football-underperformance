@@ -1,0 +1,62 @@
+# « Si tu ne marques pas, tu encaisses » : vrai ou faux ?
+
+Une équipe qui crée des occasions sans marquer devient-elle plus vulnérable ? Test sur **{{matchs}} matchs** des cinq grands championnats, de {{periode}}.
+
+**Réponse courte : on n'en voit pas la trace.** Pour chaque xG gâché, le risque d'encaisser est multiplié par **{{h1}}**. Une hausse de {{limite}} ou plus est exclue. Selon la règle fixée d'avance, le verdict officiel est « {{verdict}} », car un petit effet inverse reste possible.
+
+![Gâcher des occasions n'augmente pas nettement le risque d'encaisser](outputs/figures/v2_1_resultat_substack.png)
+
+La synthèse d'une page est dans **[RESULTATS.md](RESULTATS.md)**.
+
+## Pourquoi on peut s'y fier
+
+- **Protocole écrit avant les résultats** : hypothèses, modèle, seuils et règle de verdict sont dans [PROTOCOLE.md](PROTOCOLE.md).
+- **Saisons séparées** : 2014/15 à 2016/17 pour choisir la méthode, {{periode}} pour le verdict.
+- **Méthode testée sur des matchs simulés**, sans effet puis avec un effet connu.
+- **Limites publiées** : les six variantes prévues, et ce qui reste fragile.
+
+## Comment ça marche
+
+Pour chaque équipe et chaque minute, on compte les xG créés sans marquer depuis le dernier but, puis on regarde si elle encaisse à cette minute. On compare à score, minute, force des équipes et domination du jour comparables (régression de Poisson, erreurs groupées par match).
+
+| Notebook | Contenu |
+| --- | --- |
+| [01_donnees](notebooks/01_donnees.ipynb) | Collecte et contrôles qualité |
+| [02_exploration](notebooks/02_exploration.ipynb) | xG, buts, calibration, premières saisons |
+| [03_protocole](notebooks/03_protocole.ipynb) | Choix de méthode et simulations |
+| [04_resultats](notebooks/04_resultats.ipynb) | Les trois tests et le verdict |
+| [05_robustesse](notebooks/05_robustesse.ipynb) | Variantes, puis contrôle avec StatsBomb |
+| [06_figures](notebooks/06_figures.ipynb) | Les cinq figures |
+
+Le code commun est dans `src/`, ses tests dans `tests/`, les réglages dans `config.yaml`.
+
+## Reproduire
+
+Il faut Python 3.12.
+
+```bash
+git clone https://github.com/kayouba/football-underperformance.git
+cd football-underperformance
+python3.12 -m venv .venv-v2
+source .venv-v2/bin/activate
+pip install -r requirements.txt
+python -m pytest tests
+jupyter notebook notebooks/
+```
+
+Exécuter les notebooks de 01 à 06. Les données sont téléchargées au premier passage : environ 10 Mo pour Understat, et 6 Go lus en flux pour StatsBomb (notebook 05). Les simulations du notebook 03 sont déjà enregistrées ; les refaire prend une trentaine de minutes.
+
+## Données et droits
+
+- **Understat**, via [worldfootballR_data](https://github.com/JaseZiv/worldfootballR_data). Pas de licence claire : les données brutes ne sont pas republiées ici.
+- **[StatsBomb Open Data](https://github.com/statsbomb/open-data)**, pour les contrôles du notebook 05 et la figure 5.
+- **Polices** : Instrument Serif, Inter et IBM Plex Mono, sous licence OFL (`assets/polices/`).
+
+## La première version
+
+Une v1 de ce projet concluait à un « mythe ». Elle avait des défauts de données et de méthode, listés dans [RESULTATS.md](RESULTATS.md). Elle reste consultable avec le tag `v1`.
+
+## À propos
+
+**Kayou Ba**, Data Analyst / Data Scientist. Master MIAGE, Université de Bordeaux.
+[Portfolio](https://kayouba.pro) · [GitHub](https://github.com/kayouba) · [LinkedIn](https://www.linkedin.com/in/kayouba/)
