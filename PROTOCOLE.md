@@ -112,6 +112,7 @@ Les hypothèses, le modèle principal et la règle de verdict n'ont pas changé.
 - **22 décembre 2026, après publication interne des résultats. Analyses exploratoires X1 à X10**, décrites en section 10. Demandées par Kayou après une relecture critique.
 - **22 décembre 2026, après X6. Diagnostic ajouté** : effet selon la minute où commencent les fenêtres, et selon le délai après la mesure. Il sert à comprendre pourquoi X6 donne plus que H1. Un test de stabilité entre saisons est aussi ajouté à X8.
 - **22 décembre 2026. Figures refaites pour le grand public** : résultats traduits en « sur 100 », et trois matchs exemples choisis par une règle (plus gros écart de xG à 0-0 après 60 minutes, pour chaque issue).
+- **22 décembre 2026. Contrôles X11 à X14**, décrits en section 11. Une nouvelle relecture montre que X1, X3 et X6 n'ont jamais été essayés sur des matchs simulés, contrairement à H1.
 
 ## 10. Analyses exploratoires
 
@@ -131,3 +132,14 @@ Sauf mention contraire : saisons de confirmation, modèle et contrôles de H1.
 | **X8** | L'effet est-il stable dans le temps ? | H1 pour chacune des dix saisons, exploration comprise |
 | **X9** | Les choix techniques comptent-ils ? | Erreurs groupées par club et saison. Puis force calculée sur les matchs **déjà joués** seulement, à partir du 6e match de chaque équipe |
 | **X10** | Et sur des matchs jamais vus ? | H1 inchangé sur 2024/25, d'août 2024 au 4 janvier 2025 (fin de l'archive). Trop peu de matchs pour confirmer seul : on regarde si l'intervalle contient le résultat principal |
+
+## 11. Contrôles des analyses exploratoires
+
+Écrits **avant** leur calcul, mais **après** avoir vu tout le reste. Ils ne changent pas le verdict. Tous sont publiés, même si un chiffre déjà en ligne doit être corrigé.
+
+| | Question | Méthode |
+| --- | --- | --- |
+| **X11** | Si l'effet valait vraiment 1,10, verrait-on 0,96 ? | Simulations déjà faites (notebook 03) : part des mondes où l'estimation est aussi basse que la nôtre, pour un vrai effet de 1, 1,10 et 1,25. Puis effet corrigé : l'effet réel qui donnerait en moyenne notre estimation, avec un intervalle fondé sur la dispersion des simulations |
+| **X12** | X1, X3 et X6 voient-ils un effet là où il n'y en a pas ? | Les mêmes calculs sur 60 mondes sans effet de la taille de la confirmation (30 avec une domination constante, 30 où elle change à la mi-temps). Pour chaque chiffre publié : moyenne des mondes, et place du vrai résultat parmi eux |
+| **X13** | « En 10 minutes, l'équipe dominée marque dans 10,6 % des cas » : est-ce mesuré ? | Non, c'était extrapolé depuis le taux par minute. On compte directement les équipes qui encaissent dans les 10 minutes suivantes, de la 15e à la 80e. Le chiffre mesuré remplace l'ancien |
+| **X14** | Et avec toutes les saisons ? | H1 sur les dix saisons, exploration comprise. Descriptif : l'exploration a servi à choisir la méthode |
