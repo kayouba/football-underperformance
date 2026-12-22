@@ -29,3 +29,6 @@ Thumbs.db
 outputs/figures/
 outputs/tables/
 !outputs/figures/pub_*.png
+
+# Environnement v2
+.venv-v2/
