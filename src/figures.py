@@ -106,7 +106,7 @@ def heure_de_jeu(f, h3, attendu, periode):
         f"{UNDERSTAT} · 5 grands championnats, {periode} · {nombre(h3['matchs'])} matchs · marge : {np.ceil(100 * marge):.0f} points au plus",
         f"Rien d'anormal : des équipes de même force auraient fait {100 * attendu['marque']['attendu']:.0f}, {100 * attendu['encaisse']['attendu']:.0f} et "
         f"{100 * attendu['personne']['attendu']:.0f}. Ni punition, ni récompense.",
-        [h3[c]["part"] for c in cles], ["marquent\nle but suivant", "encaissent\nle but suivant", "ne voient\nplus aucun but"], ["accent", "compare", "contexte"])
+        [h3[c]["part"] for c in cles], ["marquent\nle but suivant", "encaissent\nle but suivant", "ne voient plus de but\navant la 90e"], ["accent", "compare", "contexte"])
 
 
 def cours_du_jeu(f, x3, periode):

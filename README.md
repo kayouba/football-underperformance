@@ -4,6 +4,8 @@
 
 Mais est-ce la règle, ou juste un match dont on se souvient ? On a vérifié sur **12 605 matchs** des cinq grands championnats, de 2017/18 à 2023/24.
 
+**L'histoire complète, en 8 minutes de lecture : [J'ai cherché la punition sur 12 605 matchs](https://tewkid.substack.com/p/jai-cherche-la-punition-sur-12-605).**
+
 ![Allemagne-Corée 2018, le match qui semble donner raison à l'adage](outputs/figures/v2_3_allemagne_coree_substack.png)
 
 ## En 30 secondes

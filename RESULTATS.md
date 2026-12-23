@@ -14,7 +14,7 @@ Cinq grands championnats, 2017/18 à 2023/24. Entre parenthèses : intervalle à
 | --- | --- | --- |
 | **H1, le test principal.** Gâcher l'équivalent d'un but (1 xG) augmente-t-il le risque d'encaisser ? | Risque multiplié par **0,96 (0,91 à 1,02)** | 12 605 |
 | **H2.** Dans les 10 minutes après une grosse occasion, qui encaisse le plus : celui qui l'a ratée ou celui qui l'a marquée ? | 12,5 % contre 11,0 %, soit **1,12 (1,05 à 1,20)** à contexte égal. Une bonne part de l'écart semble venir du temps perdu à célébrer un but : en le corrigeant (calcul approximatif), on trouve 1,02 (0,95 à 1,09) | 11 201 |
-| **H3.** À 0-0 à l'heure de jeu, l'équipe qui a créé nettement plus… | marque ensuite : **38 % (34 à 41)** ; encaisse : **22 % (19 à 25)** ; plus de but : 40 % (37 à 44) | 790 |
+| **H3.** À 0-0 à l'heure de jeu, l'équipe qui a créé nettement plus… | marque ensuite : **38 % (34 à 41)** ; encaisse : **22 % (19 à 25)** ; plus de but avant la 90e : 40 % (37 à 44) | 790 |
 
 **La catégorie officielle est « non concluant ».** Notre règle, écrite avant de voir les résultats, demandait d'écarter un effet de 10 % dans les **deux** sens. Une hausse de 10 % est écartée. Une baisse de 10 % ne l'est pas tout à fait : l'intervalle descend à 0,906, il fallait 0,909. Dans ce test, le doute qui reste porte donc sur « gâcher protège un peu », pas sur l'adage.
 

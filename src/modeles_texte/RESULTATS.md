@@ -14,7 +14,7 @@ Cinq grands championnats, {{periode}}. Entre parenthèses : intervalle à 95 %. 
 | --- | --- | --- |
 | **H1, le test principal.** Gâcher l'équivalent d'un but (1 xG) augmente-t-il le risque d'encaisser ? | Risque multiplié par **{{h1}}** | {{matchs}} |
 | **H2.** Dans les 10 minutes après une grosse occasion, qui encaisse le plus : celui qui l'a ratée ou celui qui l'a marquée ? | {{h2_ratee}} contre {{h2_marquee}}, soit **{{h2}}** à contexte égal. Une bonne part de l'écart semble venir du temps perdu à célébrer un but : en le corrigeant (calcul approximatif), on trouve {{h2_corrige}} | {{h2_matchs}} |
-| **H3.** À 0-0 à l'heure de jeu, l'équipe qui a créé nettement plus… | marque ensuite : **{{h3_marque}}** ; encaisse : **{{h3_encaisse}}** ; plus de but : {{h3_personne}} | {{h3_matchs}} |
+| **H3.** À 0-0 à l'heure de jeu, l'équipe qui a créé nettement plus… | marque ensuite : **{{h3_marque}}** ; encaisse : **{{h3_encaisse}}** ; plus de but avant la 90e : {{h3_personne}} | {{h3_matchs}} |
 
 **La catégorie officielle est « {{verdict}} ».** Notre règle, écrite avant de voir les résultats, demandait d'écarter un effet de {{limite}} dans les **deux** sens. Une hausse de {{limite}} est écartée. Une baisse de {{limite}} ne l'est pas tout à fait : l'intervalle descend à {{h1_bas3}}, il fallait {{limite_bas3}}. Dans ce test, le doute qui reste porte donc sur « gâcher protège un peu », pas sur l'adage.
 
